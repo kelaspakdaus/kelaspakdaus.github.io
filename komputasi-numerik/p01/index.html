@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Interaktif Pekan 1: Angka di Komputer Tidak Sepolos Kelihatannya</title>
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia tentang cara komputer menyimpan angka, dengan lima bagian yang bisa dicoba: 0,1 + 0,2, jam Patriot yang makin meleset karena 0,1 tidak tersimpan tepat, kecepatan dari trip meter dengan kurva U error, condition number pada perkiraan kapan tabungan habis, dan overflow integer pada counter penonton.">
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav .kanan{margin-left:auto}
+main{max-width:980px;margin:0 auto;padding:16px}
+body.rekam main{max-width:430px}
+body.rekam nav,body.rekam header p{display:none}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.baris{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.baris>div{flex:1 1 300px}
+label{font-size:14px;color:var(--abu);display:block;margin:8px 0 2px}
+input[type=range]{width:100%}
+input[type=text],input[type=number]{font-size:16px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:100%}
+.besar{font-family:Consolas,"Courier New",monospace;font-size:22px;word-break:break-all}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kotak{background:#EEF4FA;border-radius:8px;padding:10px 12px;margin:10px 0}
+.aha{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px;display:none}
+.aha.tampil{display:block}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:10px;font-weight:bold;color:var(--hijau)}
+.tombol{background:var(--biru);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+.tombol.sekunder{background:#fff;color:var(--biru);border:1px solid var(--biru)}
+.merah{color:var(--merah);font-weight:bold}
+.hijau{color:var(--hijau);font-weight:bold}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--garis);padding:5px 6px;text-align:left}
+.bit{display:inline-block;width:22px;height:28px;line-height:28px;text-align:center;margin:1px;border-radius:4px;background:#EEF4FA;font-family:Consolas,monospace;font-size:15px}
+.bit.satu{background:var(--navy);color:#fff}
+.bit.tanda{outline:2px solid var(--oren)}
+.coba{margin-top:14px;font-size:15px;border-top:1px dashed var(--garis);padding-top:10px;color:var(--abu)}
+footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:var(--abu)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Angka di Komputer Tidak Sepolos Kelihatannya</h1>
+  <p>Lab interaktif Pekan 1 · Komputasi Numerik DTE FTUI · Muhammad Firdaus Syawaludin Lubis, Ph.D.</p>
+</header>
+<nav id="nav">
+  <button data-s="s1">1 · 0,1 + 0,2</button>
+  <button data-s="s2">2 · Jam yang makin meleset</button>
+  <button data-s="s3">3 · Kecepatan dari trip meter</button>
+  <button data-s="s4">4 · Kapan tabungan habis?</button>
+  <button data-s="s5">5 · Penghitung yang kehabisan angka</button>
+  <button class="kanan" id="rekam" title="Tata letak sempit 9:16 untuk merekam Short">Mode rekam 9:16</button>
+</nav>
+<main>
+
+<!-- ===== 1 ===== -->
+<section id="s1">
+  <h2>1 · Komputer tidak bisa menghitung 0,1 + 0,2?</h2>
+  <p class="hook">Coba tebak dulu: berapa 0,1 + 0,2 menurut komputer?</p>
+  <div class="baris">
+    <div>
+      <label>Ketik bilangan desimal (pakai titik atau koma)</label>
+      <input type="text" id="s1x" value="0,1">
+      <label>Yang benar-benar disimpan komputer (float64), ditulis 30 digit</label>
+      <div class="besar" id="s1simpan"></div>
+      <label>Error penyimpanan</label>
+      <div class="mono" id="s1error"></div>
+    </div>
+    <div>
+      <label>Bentuk biner (bit di belakang koma)</label>
+      <div class="mono" id="s1biner" style="font-size:17px;word-break:break-all"></div>
+      <label>Pola berulang?</label>
+      <div id="s1pola"></div>
+    </div>
+  </div>
+  <div class="kotak">
+    <button class="tombol" id="s1hitung">Hitung 0,1 + 0,2 di komputer</button>
+    <div class="besar" id="s1hasil"></div>
+  </div>
+  <div class="aha" id="s1aha">0,1 dalam biner adalah 0,000110011001100… yang berulang tanpa akhir, sama seperti 1/3 = 0,333… dalam desimal. float64 hanya menyimpan 53 bit penting, jadi deret itu dipotong dan dibulatkan. 0,1 dan 0,2 sama-sama tersimpan sedikit lebih besar, dan sisa kecil itu terlihat saat dijumlahkan.</div>
+  <div class="pegangan">Pegangan: angka di komputer hampir tidak pernah tepat. Angka itu hanyalah aproksimasi. Jadi pertanyaannya bukan apakah angka itu tepat, tetapi seberapa dekat angka itu diwakili.</div>
+  <div class="coba">Coba sendiri: bilangan desimal mana yang tersimpan tepat tanpa error? Coba 0,5, 0,25, 0,75, lalu 0,3. Apa polanya?</div>
+</section>
+
+<!-- ===== 2 ===== -->
+<section id="s2">
+  <h2>2 · Jam yang makin meleset: Dhahran, 1991</h2>
+  <p class="hook">Sebuah sistem pertahanan menghitung waktu dalam satuan 0,1 detik. Mengapa ia makin meleset setiap jam ia menyala?</p>
+  <div class="kotak" style="font-size:15px">Kisah nyata. 25 Februari 1991, baterai rudal Patriot di Dhahran, Arab Saudi, gagal mencegat rudal Scud. Scud itu menghantam barak dan menewaskan 28 tentara. Menurut laporan resmi GAO (IMTEC-92-26), penyebabnya masalah perangkat lunak yang ketelitiannya makin buruk makin lama sistem menyala. Saat kejadian, baterai itu sudah menyala lebih dari 100 jam. Sumber: GAO (1992); Skeel, SIAM News (1992).</div>
+  <div class="baris">
+    <div>
+      <label>Bilangan 0,1 disimpan dengan 23 bit di belakang koma (dipotong, bukan dibulatkan)</label>
+      <div class="mono" style="font-size:16px">0,1 sebenarnya  = 0,000110011001100110011001100…₂<br>0,1 tersimpan   = 0,00011001100110011001100₂</div>
+      <table style="margin-top:6px">
+        <tr><td>Nilai yang tersimpan</td><td class="mono">0,0999999046…</td></tr>
+        <tr><td>Error setiap 0,1 detik</td><td class="mono">0,000000095 detik</td></tr>
+      </table>
+      <label>Sistem sudah menyala selama: <b id="s2jam"></b> jam</label>
+      <input type="range" id="s2slider" min="0" max="120" step="1" value="0">
+      <table>
+        <tr><td>Jumlah detak 0,1 detik</td><td class="mono" id="s2detak"></td></tr>
+        <tr><td>Error jam yang terkumpul</td><td class="mono" style="white-space:nowrap" id="s2error"></td></tr>
+        <tr><td>Jarak tempuh Scud selama error itu (sekitar 1.676 m/s)</td><td class="besar" id="s2jarakm" style="font-size:20px;white-space:nowrap"></td></tr>
+      </table>
+    </div>
+    <div>
+      <label>Ke mana radar melihat, dibanding letak sasaran sebenarnya</label>
+      <canvas id="s2kanvas" width="420" height="220"></canvas>
+      <button class="tombol sekunder" id="s2loncat">Loncat ke 100 jam</button>
+    </div>
+  </div>
+  <div class="aha" id="s2aha">0,1 dalam biner berulang tanpa akhir, sama seperti di bagian 1. Sistem ini memotongnya setelah 23 bit, sehingga setiap 0,1 detik jamnya kurang sekitar 0,000000095 detik. Error sekecil itu tidak berbahaya sekali jalan. Tapi error ini ikut dikalikan dengan jumlah detak sejak sistem menyala. Setelah 100 jam ada 3,6 juta detak, dan error-nya menjadi sekitar 0,34 detik. Dalam waktu itu Scud menempuh lebih dari setengah kilometer, sehingga radar mencari di tempat yang salah.</div>
+  <div class="pegangan">Pegangan: error kecil yang dikalikan berkali-kali tidak lagi kecil. Yang menentukan bukan hanya error satu langkah, tetapi berapa kali langkah itu diulang.</div>
+  <div class="coba">Coba sendiri: setelah berapa jam error-nya mencapai 0,01 detik? Mengapa me-restart sistem secara berkala menjadi tambalan sementara? (Laporan GAO mencatat data lapangan sudah menunjukkan pergeseran setelah 8 jam menyala.)</div>
+</section>
+
+<!-- ===== 3 (baru) ===== -->
+<section id="s3">
+  <h2>3 · Kecepatan dari trip meter</h2>
+  <p class="hook">Speedometer rusak. Kita hitung kecepatan dari trip meter: selisih jarak ÷ selang waktu. Makin pendek selangnya, makin teliti? Coba dulu.</p>
+  <div class="baris">
+    <div>
+      <div class="kotak">Motor melaju tetap <b>60 km/jam</b> (1 km per menit). Antara 6 dan 4 menit sebelum pengukuran, motor berhenti 2 menit di lampu merah. Trip meter selalu membulatkan ke bawah. Semua angka ini contoh buatan.</div>
+      <label>Ketelitian trip meter</label>
+      <select id="s3res" style="font-size:15px;padding:5px"><option value="0.1" selected>0,1 km</option><option value="0.01">0,01 km (lebih teliti)</option></select>
+      <label>Selang waktu: <b id="s3dtv"></b></label>
+      <input type="range" id="s3dt" min="0" max="10" step="1" value="0" dir="rtl" title="Geser ke kanan untuk selang yang lebih pendek">
+      <button class="tombol sekunder" id="s3ulang">Ukur lagi (posisi awal trip meter berbeda)</button>
+      <table style="margin-top:8px">
+        <tr><td>Bacaan awal</td><td class="mono" id="s3r0"></td></tr>
+        <tr><td>Bacaan akhir</td><td class="mono" id="s3r1"></td></tr>
+        <tr><td>Kecepatan terhitung</td><td class="mono" style="font-size:20px;white-space:nowrap" id="s3v"></td></tr>
+        <tr><td>Kecepatan sebenarnya saat itu</td><td class="mono">60 km/jam</td></tr>
+      </table>
+    </div>
+    <div>
+      <label>Perkiraan kesalahan rata-rata terhadap selang waktu</label>
+      <canvas id="s3kanvas" width="420" height="270"></canvas>
+      <div style="font-size:13px;color:var(--abu)"><span style="color:#0070C0">━</span> total &nbsp; <span style="color:#E07B00">┅</span> dari ketelitian trip meter &nbsp; <span style="color:#1E7F6E">┅</span> dari merata-ratakan</div>
+      <div style="font-size:12px;color:var(--abu)">Asumsi kurva: kesalahan bacaan rata-rata sepertiga angka terkecil trip meter, dan kesalahan karena merata-ratakan bertambah sekitar 1,2 km/jam untuk setiap menit selang (setara contoh lampu merah: 12 km/jam pada selang 10 menit).</div>
+    </div>
+  </div>
+  <div class="aha" id="s3aha">Selang yang terlalu pendek membuat kesalahan bacaan (sampai satu angka terkecil trip meter) dibagi angka yang sangat kecil, sehingga hasilnya melompat-lompat. Selang yang terlalu panjang membuat hasilnya hanya rata-rata, sehingga perubahan kecepatan di dalamnya hilang. Kesalahan terkecil ada di dasar kurva U. Trip meter yang lebih teliti menggeser dasar itu ke selang yang lebih pendek.</div>
+  <div class="pegangan">Pegangan: langkah yang lebih kecil tidak selalu lebih teliti. Langkah terbaik bergantung pada seberapa teliti angka yang kita punya.</div>
+  <div class="coba">Coba sendiri: dengan ketelitian 0,1 km, selang berapa yang memberi kesalahan terkecil? Lalu ganti ke 0,01 km. Ke mana dasar kurva U bergeser, dan mengapa?</div>
+</section>
+
+<!-- ===== 4 ===== -->
+<section id="s4">
+  <h2>4 · Kapan tabungan habis?</h2>
+  <p class="hook">Lama tabungan bertahan = saldo ÷ (pengeluaran − pemasukan). Kalau angka pemasukan salah catat sedikit saja, kenapa jawabannya bisa meleset dua kali lipat?</p>
+  <div class="baris">
+    <div>
+      <label>Saldo: <b id="s4sv"></b> juta</label>
+      <input type="range" id="s4s" min="50" max="500" step="10" value="300">
+      <label>Pengeluaran per bulan: <b id="s4pv"></b> juta</label>
+      <input type="range" id="s4p" min="5" max="20" step="0.1" value="10">
+      <label>Pemasukan per bulan: <b id="s4mv"></b> juta</label>
+      <input type="range" id="s4m" min="0" max="19.9" step="0.1" value="9">
+      <table style="margin-top:8px">
+        <tr><td>Tabungan habis dalam</td><td class="mono" style="font-size:20px;white-space:nowrap" id="s4t"></td></tr>
+        <tr><td>Kalau pemasukan sebenarnya 5% lebih besar</td><td class="mono" id="s4naik"></td></tr>
+        <tr><td>Condition number κ = pemasukan ÷ (pengeluaran − pemasukan)</td><td class="mono" id="s4k"></td></tr>
+      </table>
+    </div>
+    <div>
+      <label>Lama bertahan terhadap pemasukan (pengeluaran tetap)</label>
+      <canvas id="s4kanvas" width="420" height="260"></canvas>
+    </div>
+  </div>
+  <div class="aha" id="s4aha">Hitungannya tidak salah. Masalahnya sensitif: kita membagi dengan selisih dua angka yang hampir sama, seperti di trip meter. Saat pemasukan mendekati pengeluaran, perubahan kecil pemasukan menggeser selisihnya secara relatif sangat besar. Condition number κ mengukur pembesaran itu: perubahan 1% pada pemasukan menjadi sekitar κ% perubahan pada hasil.</div>
+  <div class="pegangan">Pegangan: algoritma yang lebih canggih tidak menolong masalah yang sensitif. Yang bisa diubah adalah cara menyajikan hasilnya, misalnya sebagai rentang.</div>
+  <div class="coba">Coba sendiri: atur pemasukan 9 lalu 9,5. Berapa κ di masing-masing? Apa yang terjadi kalau pemasukan lebih besar dari pengeluaran?</div>
+</section>
+
+<!-- ===== 4 ===== -->
+<section id="s5">
+  <h2>5 · Penghitung yang kehabisan angka</h2>
+  <p class="hook">Bilangan bulat di komputer punya batas. Apa yang terjadi kalau kita menambah satu di batas itu?</p>
+  <div class="baris">
+    <div>
+      <label>Lebar penghitung (bilangan bulat bertanda)</label>
+      <select id="s5bit" style="font-size:16px;padding:4px">
+        <option value="8">8 bit</option><option value="16">16 bit</option><option value="32" selected>32 bit</option>
+      </select>
+      <label>Nilai sekarang</label>
+      <div class="besar" id="s5nilai"></div>
+      <div>
+        <button class="tombol" id="s5plus1">+1</button>
+        <button class="tombol" id="s5plus1000">+1000</button>
+        <button class="tombol sekunder" id="s5hampir">Mulai dari 10 sebelum batas</button>
+        <button class="tombol sekunder" id="s5nol">Nol</button>
+      </div>
+    </div>
+    <div>
+      <label>Bit-bitnya (bit paling kiri, berbingkai oranye, adalah bit tanda)</label>
+      <div id="s5bits"></div>
+      <label>Batas terbesar</label>
+      <div class="mono" id="s5maks"></div>
+    </div>
+  </div>
+  <div class="kotak" style="font-size:15px">Kisah nyata: penghitung tayangan YouTube dulu memakai bilangan bulat 32 bit, dengan batas 2.147.483.647. Desember 2014, video Gangnam Style melewati angka itu, dan YouTube mengumumkan bahwa penghitungnya sudah dinaikkan ke 64 bit. YouTube juga menyatakan penghitung sudah dipindah berbulan-bulan sebelumnya, dan angka yang berputar-putar di layar hanyalah easter egg. Sumber: BBC dan Guinness World Records (2014).</div>
+  <div class="aha" id="s5aha">Di batas, semua bit selain bit tanda bernilai 1. Menambah satu membuat bit tanda menjadi 1 dan sisanya 0. Dalam aturan bilangan bertanda, pola itu artinya bilangan paling negatif. Komputer tidak memberi pesan error. Angkanya hanya berputar balik.</div>
+  <div class="pegangan">Pegangan: bilangan bulat punya batas, dan melewatinya tidak memunculkan error.</div>
+  <div class="coba">Coba sendiri: dengan 8 bit, berapa nilai setelah 127 + 1? Kalau sebuah alat menyimpan "sisa waktu dalam jam" sebagai 8 bit, angka berapa yang akan tampil kalau sisa waktunya 150 jam?</div>
+</section>
+
+</main>
+<footer>Semua angka di halaman ini dihitung langsung oleh browser Anda (JavaScript memakai float64). Tombol "Mode rekam 9:16" menyempitkan tata letak untuk merekam Short. Buka bagian tertentu dengan menambahkan #s1 sampai #s5 di akhir alamat.<br>Video pendamping ada di kanal YouTube <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a> · <a href="../">Lab Komputasi Numerik lainnya</a></footer>
+
+<script>
+// ---------- navigasi ----------
+const bagian=['s1','s2','s3','s4','s5'];
+function buka(id){
+  if(!bagian.includes(id)) id='s1';
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('aktif',s.id===id));
+  document.querySelectorAll('nav button[data-s]').forEach(b=>b.classList.toggle('aktif',b.dataset.s===id));
+  try{history.replaceState(null,'','#'+id)}catch(e){}
+  if(id==='s4') gambarS4();
+  if(id==='s3'&&typeof gambarS3==='function') gambarS3();
+}
+document.querySelectorAll('nav button[data-s]').forEach(b=>b.onclick=()=>buka(b.dataset.s));
+document.getElementById('rekam').onclick=()=>{document.body.classList.toggle('rekam');if(document.getElementById('s3').classList.contains('aktif'))gambarS3();if(document.getElementById('s4').classList.contains('aktif'))gambarS4()};
+const fmt=(x,d)=>x.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
+const aha=id=>document.getElementById(id).classList.add('tampil');
+
+// ---------- 1 ----------
+function desimalTepat(x){
+  // tulis nilai float64 tepat ke 30 digit di belakang koma memakai BigInt
+  if(!isFinite(x)) return String(x);
+  const buf=new DataView(new ArrayBuffer(8)); buf.setFloat64(0,x);
+  const hi=buf.getUint32(0), lo=buf.getUint32(4);
+  const neg=hi>>>31, e=(hi>>>20)&0x7ff;
+  let m=(BigInt(hi&0xfffff)<<32n)|BigInt(lo);
+  let ex;
+  if(e===0){ex=-1074}else{m|=1n<<52n;ex=e-1075}
+  const D=30;
+  let num=m*10n**BigInt(D), s;
+  if(ex>=0){num=num<<BigInt(ex)}else{num=num>>BigInt(-ex)}
+  s=num.toString().padStart(D+1,'0');
+  const ip=s.slice(0,s.length-D), fp=s.slice(s.length-D);
+  return (neg?'−':'')+ip+','+fp;
+}
+function binerPecahan(x,n){
+  x=Math.abs(x); let ip=Math.floor(x); let f=x-ip; let out=ip.toString(2)+',';
+  // memakai pecahan desimal tepat dari teks agar pola berulang terlihat (bukan dari float)
+  return out;
+}
+function binerTeks(teks,n){
+  // pecahan tepat dari teks desimal: a/10^k, lalu kalikan 2 berulang
+  teks=teks.trim().replace(',','.');
+  if(!/^\d*\.?\d+$/.test(teks)) return null;
+  const [ip,fp='']=teks.split('.');
+  let pemb=BigInt(fp||'0'), peny=10n**BigInt(fp.length);
+  let s=BigInt(ip||'0').toString(2)+',', sisa=[], pola=null;
+  const lihat=new Map();
+  for(let i=0;i<n;i++){
+    if(pemb===0n) break;
+    const kunci=pemb.toString();
+    if(lihat.has(kunci)&&pola===null) pola=[lihat.get(kunci),i];
+    lihat.set(kunci,i);
+    pemb*=2n; if(pemb>=peny){s+='1';pemb-=peny}else s+='0';
+  }
+  return {s, berhenti:pemb===0n, pola};
+}
+function perbaruiS1(){
+  const t=document.getElementById('s1x').value;
+  const x=parseFloat(t.replace(',','.'));
+  if(isNaN(x)){return}
+  document.getElementById('s1simpan').textContent=desimalTepat(x);
+  const b=binerTeks(t,60);
+  document.getElementById('s1biner').textContent=b?b.s+(b.berhenti?'':'…'):'';
+  document.getElementById('s1pola').innerHTML=!b?'':b.berhenti?'<span class="hijau">Berhenti. Bilangan ini tersimpan tepat.</span>':'<span class="merah">Berulang tanpa akhir. float64 harus memotongnya setelah 53 bit penting.</span>';
+  // error: selisih nilai tersimpan dengan nilai teks, dihitung dari string 30 digit
+  const tepat=desimalTepat(x).replace('−','-').replace(',','.');
+  const tks=t.trim().replace(',','.');
+  const [ti,tf='']=tks.split('.');
+  const a=BigInt((ti||'0')+tf.padEnd(30,'0').slice(0,30));
+  const [si,sf]=tepat.split('.');
+  const bb=BigInt(si.replace('-','')+sf);
+  let g=bb-a; const tanda=g<0n?'−':'+'; if(g<0n)g=-g;
+  const gs=g.toString().padStart(31,'0');
+  document.getElementById('s1error').textContent=g===0n?'0 (tepat)':tanda+'0,'+gs.slice(1)+'  (sekitar '+tanda+(Number(g)/1e30).toExponential(1).replace('.',',')+')';
+}
+document.getElementById('s1x').addEventListener('input',perbaruiS1);
+document.getElementById('s1hitung').onclick=()=>{
+  const h=0.1+0.2;
+  document.getElementById('s1hasil').innerHTML=String(h).replace('.',',')+'<br><span style="font-size:16px">Sama dengan 0,3? <span class="merah">'+(h===0.3?'Ya':'Tidak')+'</span></span>';
+  aha('s1aha');
+};
+perbaruiS1();
+
+// ---------- 2 ----------
+const error01=0.1-Math.floor(0.1*Math.pow(2,23))/Math.pow(2,23);
+function perbaruiS2(){
+  const jam=+document.getElementById('s2slider').value;
+  document.getElementById('s2jam').textContent=jam;
+  const detak=jam*3600*10, g=detak*error01, m=g*1676;
+  document.getElementById('s2detak').textContent=detak.toLocaleString('id-ID');
+  document.getElementById('s2error').textContent=fmt(g,4)+' detik';
+  document.getElementById('s2jarakm').innerHTML=(m>300?'<span class="merah">':'<span>')+fmt(m,0)+' meter</span>';
+  if(jam>=80) aha('s2aha');
+  const kv=document.getElementById('s2kanvas'),c=kv.getContext('2d'),W=kv.width,H=kv.height;
+  c.clearRect(0,0,W,H);
+  const skala=(W-80)/700, x0=40;
+  c.fillStyle='#5B6570';c.font='13px Calibri, Arial';
+  c.strokeStyle='#D0D7DE';c.beginPath();c.moveTo(x0,H-40);c.lineTo(W-20,H-40);c.stroke();
+  for(let d=0;d<=700;d+=100){const px=x0+d*skala;c.fillText(d+' m',px-12,H-22)}
+  c.fillText('selisih letak (meter)',W/2-50,H-4);
+  c.fillStyle='#C0392B';c.beginPath();c.arc(x0,H-90,9,0,2*Math.PI);c.fill();
+  c.fillStyle='#1F2937';c.fillText('sasaran sebenarnya',x0-10,H-110);
+  const px=x0+Math.min(m,700)*skala;
+  c.strokeStyle='#0070C0';c.lineWidth=3;c.strokeRect(px-26,H-140,52,100);c.lineWidth=1;
+  c.fillStyle='#0070C0';c.fillText('jendela radar',Math.min(px-30,W-90),H-150);
+}
+document.getElementById('s2slider').addEventListener('input',perbaruiS2);
+document.getElementById('s2loncat').onclick=()=>{document.getElementById('s2slider').value=100;perbaruiS2()};
+perbaruiS2();
+
+// ---------- 4 (counter) ----------
+let s5n=0n;
+function batas(){const b=BigInt(document.getElementById('s5bit').value);return {b,maks:(1n<<(b-1n))-1n,min:-(1n<<(b-1n)),mod:1n<<b}}
+function bungkus(v){const {maks,mod}=batas();v=((v%mod)+mod)%mod;return v>maks?v-mod:v}
+function perbaruiS3(){
+  const {b,maks}=batas();
+  s5n=bungkus(s5n);
+  const el=document.getElementById('s5nilai');
+  el.textContent=s5n.toLocaleString('id-ID');
+  el.className='besar'+(s5n<0n?' merah':'');
+  document.getElementById('s5maks').textContent=maks.toLocaleString('id-ID');
+  const u=s5n<0n?s5n+(1n<<b):s5n;
+  const bits=u.toString(2).padStart(Number(b),'0');
+  document.getElementById('s5bits').innerHTML=[...bits].map((x,i)=>`<span class="bit${x==='1'?' satu':''}${i===0?' tanda':''}">${x}</span>`).join('')+(b>16n?'':'');
+}
+document.getElementById('s5bit').onchange=()=>{s5n=0n;perbaruiS3()};
+document.getElementById('s5plus1').onclick=()=>{const {maks}=batas();const lewat=s5n===maks;s5n+=1n;perbaruiS3();if(lewat)aha('s5aha')};
+document.getElementById('s5plus1000').onclick=()=>{const {maks}=batas();const lewat=s5n+1000n>maks;s5n+=1000n;perbaruiS3();if(lewat)aha('s5aha')};
+document.getElementById('s5hampir').onclick=()=>{s5n=batas().maks-9n;perbaruiS3()};
+document.getElementById('s5nol').onclick=()=>{s5n=0n;perbaruiS3()};
+perbaruiS3();
+
+// ---------- 3 (trip meter) ----------
+const S3DT=[0.05,0.1,1/6,0.25,0.5,1,2,3,5,7,10]; // menit
+const S3LBL=['3 detik','6 detik','10 detik','15 detik','30 detik','1 menit','2 menit','3 menit','5 menit','7 menit','10 menit'];
+let s3off=0.0437;
+function s3jarak(t,v){ // jarak (km) dari waktu t (menit, negatif) sampai 0 dengan laju v km/menit, berhenti antara -6 dan -4
+  v=v||1; const a=Math.max(t,-6), b=Math.min(0,-4); const henti=Math.max(0,b-a); return v*((-t)-henti);}
+function s3baca(s,res){return Math.floor(s/res+1e-9)*res}
+function s3est(dt,res,off,henti,v){v=v||1;const s1=1234+off, s0=s1-(henti?s3jarak(-dt,v):v*dt);return (s3baca(s1,res)-s3baca(s0,res))/dt*60-(v-1)*60}
+function s3error(dt,res,henti){ // rata-rata banyak percobaan: posisi awal trip meter dan laju sedikit berbeda (57-63 km/jam)
+  let j=0,n=0;const N=60;for(let q=-5;q<=5;q++){const v=1+q*0.01;for(let i=0;i<N;i++){j+=Math.abs(s3est(dt,res,(i+0.5)/N*res,henti,v)-60);n++}}return j/n}
+function gambarS3(){
+  const res=+document.getElementById('s3res').value, k=+document.getElementById('s3dt').value, dt=S3DT[k];
+  document.getElementById('s3dtv').textContent=S3LBL[k];
+  const s1=1234+s3off*res/0.1, s0=s1-s3jarak(-dt);
+  const d=res<0.05?2:1;
+  document.getElementById('s3r0').textContent=fmt(s3baca(s0,res),d)+' km';
+  document.getElementById('s3r1').textContent=fmt(s3baca(s1,res),d)+' km';
+  const v=(s3baca(s1,res)-s3baca(s0,res))/dt*60;
+  const el=document.getElementById('s3v'); el.textContent=fmt(v,1)+' km/jam'; el.className='mono'+(Math.abs(v-60)>15?' merah':'');
+  if(k===0) s3coba.pendek=true; if(k>=8) s3coba.panjang=true; if(s3coba.pendek&&s3coba.panjang) aha('s3aha');
+  const kv=document.getElementById('s3kanvas'), c=kv.getContext('2d');
+  const W=kv.width,H=kv.height,L=40,B=40,A=16,R=10,Ym=40;
+  const lx=x=>L+(Math.log10(10)-Math.log10(x))/(Math.log10(10)-Math.log10(0.05))*(W-L-R); // selang makin pendek ke kanan
+  const ly=y=>H-B-Math.min(y,Ym)/Ym*(H-B-A);
+  c.clearRect(0,0,W,H); c.font='12px Calibri, Arial'; c.fillStyle='#5B6570'; c.strokeStyle='#D0D7DE';
+  for(let y=0;y<=Ym;y+=10){c.beginPath();c.moveTo(L,ly(y));c.lineTo(W-R,ly(y));c.stroke();c.fillText(y,10,ly(y)+4)}
+  [[0.05,'3 dtk'],[0.25,'15 dtk'],[1,'1 mnt'],[3,'3 mnt'],[10,'10 mnt']].forEach(([x,t])=>c.fillText(t,Math.max(L,Math.min(lx(x)-14,W-R-34)),H-B+16));
+  c.fillText('selang waktu, makin pendek ke kanan (skala log)',W/2-110,H-6); c.fillText('km/jam',L+4,A-4);
+  const xs=[];for(let i=0;i<=90;i++)xs.push(0.05*Math.pow(200,i/90));
+  const garis=(f,warna,putus)=>{c.strokeStyle=warna;c.lineWidth=putus?1.5:2.5;c.setLineDash(putus?[5,4]:[]);c.beginPath();xs.forEach((x,i)=>{const y=f(x);i?c.lineTo(lx(x),ly(y)):c.moveTo(lx(x),ly(y))});c.stroke();c.setLineDash([]);c.lineWidth=1};
+  garis(x=>s3q(x,res),'#E07B00',true);
+  garis(x=>s3a(x),'#1E7F6E',true);
+  garis(x=>s3q(x,res)+s3a(x),'#0070C0',false);
+  const yy=s3q(dt,res)+s3a(dt); c.beginPath();c.arc(lx(dt),ly(yy),6,0,2*Math.PI);c.fillStyle='#E07B00';c.fill();
+}
+// perkiraan rata-rata: kesalahan bacaan rata-rata sepertiga angka terkecil trip meter, dibagi selang waktu
+function s3q(dt,res){return res/3/dt*60}
+// kesalahan karena merata-ratakan: perkiraan bertambah 1,2 km/jam per menit selang (cocok dengan contoh 10 menit -> 12 km/jam)
+function s3a(dt){return 1.2*dt}
+const s3coba={pendek:false,panjang:false};
+document.getElementById('s3dt').addEventListener('input',gambarS3);
+document.getElementById('s3res').addEventListener('change',gambarS3);
+document.getElementById('s3ulang').onclick=()=>{s3off=Math.random()*0.1;gambarS3()};
+gambarS3();
+
+// ---------- 5 (tabungan) ----------
+function nilaiS4(){return {S:+document.getElementById('s4s').value,P:+document.getElementById('s4p').value,M:+document.getElementById('s4m').value}}
+function gambarS4(){
+  const {S,P,M}=nilaiS4();
+  document.getElementById('s4sv').textContent=fmt(S,0);
+  document.getElementById('s4pv').textContent=fmt(P,1);
+  document.getElementById('s4mv').textContent=fmt(M,1);
+  const d=P-M;
+  const T=S/d;
+  document.getElementById('s4t').innerHTML=d<=0?'<span class="hijau">tidak pernah habis</span>':fmt(T,1)+' bulan';
+  const M2=M*1.05, d2=P-M2;
+  document.getElementById('s4naik').innerHTML=d2<=0?'tidak pernah habis':fmt(S/d2,1)+' bulan'+(d>0?' ('+(S/d2>T?'+':'')+fmt((S/d2/T-1)*100,0)+'%)':'');
+  document.getElementById('s4k').textContent=d>0?fmt(M/d,1):'-';
+  if(d>0&&M/d>=5) aha('s4aha');
+  const kv=document.getElementById('s4kanvas'), c=kv.getContext('2d');
+  const W=kv.width,H=kv.height,L=46,B=44,A=24,Tm=600;
+  c.clearRect(0,0,W,H);
+  c.strokeStyle='#D0D7DE';c.fillStyle='#5B6570';c.font='12px Calibri, Arial';
+  for(let y=0;y<=Tm;y+=150){const py=H-B-(y/Tm)*(H-B-A);c.beginPath();c.moveTo(L,py);c.lineTo(W-8,py);c.stroke();c.fillText(y,8,py+4)}
+  for(let x=0;x<=P;x+=Math.max(1,Math.round(P/5))){const px=L+(x/P)*(W-L-8);c.fillText(x,px-4,H-B+16)}
+  c.fillText('pemasukan (juta/bulan)',W/2-50,H-6);
+  c.fillText('bulan',8,14);
+  c.strokeStyle='#0070C0';c.lineWidth=2;c.beginPath();let mulai=true;
+  for(let i=0;i<=400;i++){const m=P*i/400*0.999;const t=S/(P-m);if(t>Tm){break}const px=L+(m/P)*(W-L-8),py=H-B-(t/Tm)*(H-B-A);if(mulai){c.moveTo(px,py);mulai=false}else c.lineTo(px,py)}
+  c.stroke();c.lineWidth=1;
+  if(d>0&&T<=Tm){const px=L+(M/P)*(W-L-8),py=H-B-(T/Tm)*(H-B-A);c.beginPath();c.arc(px,py,6,0,2*Math.PI);c.fillStyle='#E07B00';c.fill()}
+}
+['s4s','s4p','s4m'].forEach(id=>document.getElementById(id).addEventListener('input',gambarS4));
+
+
+buka((location.hash||'#s1').slice(1));
+window.addEventListener('hashchange',()=>buka((location.hash||'#s1').slice(1)));
+</script>
+</body>
+</html>
