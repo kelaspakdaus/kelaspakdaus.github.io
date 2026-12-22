@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Kesalahan Kecil yang Menumpuk (Patriot, Dhahran 1991) · Kelas Pak Daus</title>
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav .kanan{margin-left:auto}
+main{max-width:980px;margin:0 auto;padding:16px}
+body.rekam main{max-width:430px}
+body.rekam nav,body.rekam header p{display:none}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.baris{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.baris>div{flex:1 1 300px}
+label{font-size:14px;color:var(--abu);display:block;margin:8px 0 2px}
+input[type=range]{width:100%}
+input[type=text],input[type=number]{font-size:16px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:100%}
+.besar{font-family:Consolas,"Courier New",monospace;font-size:22px;word-break:break-all}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kotak{background:#EEF4FA;border-radius:8px;padding:10px 12px;margin:10px 0}
+.aha{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px;display:none}
+.aha.tampil{display:block}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:10px;font-weight:bold;color:var(--hijau)}
+.tombol{background:var(--biru);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+.tombol.sekunder{background:#fff;color:var(--biru);border:1px solid var(--biru)}
+.merah{color:var(--merah);font-weight:bold}
+.hijau{color:var(--hijau);font-weight:bold}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--garis);padding:5px 6px;text-align:left}
+.bit{display:inline-block;width:22px;height:28px;line-height:28px;text-align:center;margin:1px;border-radius:4px;background:#EEF4FA;font-family:Consolas,monospace;font-size:15px}
+.bit.satu{background:var(--navy);color:#fff}
+.bit.tanda{outline:2px solid var(--oren)}
+.coba{margin-top:14px;font-size:15px;border-top:1px dashed var(--garis);padding-top:10px;color:var(--abu)}
+footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:var(--abu)}
+.jam{display:flex;gap:12px;flex-wrap:wrap}
+.jam div{flex:1 1 200px;background:#1F2937;color:#fff;border-radius:10px;padding:10px 12px;text-align:center}
+.jam .lbl{font-size:13px;opacity:.8}
+.jam .val{font-family:Consolas,monospace;font-size:30px;font-weight:bold}
+.jam .ok{color:#7EE2B0}.jam .lambat{color:#FFC27A}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat div{flex:1 1 160px;background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--navy)}
+.status{font-weight:bold;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:8px}
+.status.ok{background:#E3F3EF;color:var(--hijau)}.status.salah{background:#FBE5E2;color:var(--merah)}
+section{display:block;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kesalahan Kecil yang Menumpuk</h1>
+  <p>Simulasi pendamping video Pekan 1 Bagian 2 · Komputasi Numerik · Muhammad Firdaus Syawaludin Lubis, Ph.D.</p>
+</header>
+<main>
+<section>
+  <h2>Kisahnya singkat</h2>
+  <p>Pada 25 Februari 1991, saat Perang Teluk, sistem pertahanan rudal Patriot di Dhahran, Arab Saudi, gagal menghadang sebuah rudal Scud. Menurut laporan GAO (IMTEC-92-26), penyebabnya ada pada software: jam di dalam sistem makin meleset makin lama sistem menyala, dan saat itu sistem sudah menyala lebih dari 100 jam. Di halaman ini Anda bisa mencoba sendiri setiap langkahnya.</p>
+  <label>Lama sistem menyala: <b id="jamLbl"></b> jam</label>
+  <input type="range" id="jam" min="0" max="120" step="0.1" value="0">
+  <button class="tombol" id="main">Jalankan waktu</button>
+  <button class="tombol sekunder" id="ke8">8 jam</button>
+  <button class="tombol sekunder" id="ke100">100 jam</button>
+  <button class="tombol sekunder" id="ke0">Ulang</button>
+  <p class="coba" style="border:0;margin-top:4px;padding:0">Slider ini mengatur semua simulasi di bawah.</p>
+</section>
+
+<section>
+  <h2>1 · Jam yang makin meleset</h2>
+  <p class="hook">Jam sistem menghitung detak 0,1 detik. Lalu waktu = jumlah detak × 0,1.</p>
+  <div class="jam">
+    <div><div class="lbl">Waktu sebenarnya</div><div class="val ok" id="jTepat">00:00:00.00</div></div>
+    <div><div class="lbl">Waktu menurut sistem</div><div class="val lambat" id="jSistem">00:00:00.00</div></div>
+  </div>
+  <div class="stat">
+    <div>Jumlah detak<b id="nDetak">0</b></div>
+    <div>Jam sistem meleset<b id="err">0 s</b></div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Kenapa meleset: 0,1 dipotong</h2>
+  <p class="hook">Dalam biner, 0,1 tidak pernah berakhir. Sistem Patriot hanya menyimpan 23 bit di belakang koma.</p>
+  <label>Banyak bit di belakang koma yang disimpan: <b id="bitLbl"></b></label>
+  <input type="range" id="bit" min="8" max="32" step="1" value="23">
+  <div class="kotak">
+    <div class="mono" style="font-size:14px;color:var(--abu)">0,1 sebenarnya = 0,0001100110011001100110011001100110011…₂</div>
+    <div id="bits" style="margin-top:6px"></div>
+  </div>
+  <div class="stat">
+    <div>Nilai yang tersimpan<b id="simpan"></b></div>
+    <div>Meleset setiap detak<b id="perDetak"></b></div>
+  </div>
+  <p class="coba" style="margin-top:8px">Sistem Patriot memakai 23 bit. Geser slider ini untuk melihat apa yang terjadi kalau bitnya lebih banyak atau lebih sedikit. Semua angka di halaman ini dihitung langsung oleh browser Anda.</p>
+</section>
+
+<section>
+  <h2>3 · Selisih yang menumpuk</h2>
+  <p class="hook">Selisih per detak memang sangat kecil, tetapi tidak pernah hilang. Selisih itu terbawa ke detak berikutnya.</p>
+  <canvas id="grafik" width="900" height="360"></canvas>
+</section>
+
+<section>
+  <h2>4 · Radar memeriksa daerah yang salah</h2>
+  <p class="hook">Radar menghitung di mana Scud seharusnya berada sesaat lagi, lalu memeriksa daerah itu. Hitungan posisi memakai waktu dari jam sistem.</p>
+  <canvas id="radar" width="900" height="300"></canvas>
+  <div class="stat">
+    <div>Kecepatan Scud (sekitar)<b>1.676 m/s</b></div>
+    <div>Perkiraan posisi meleset<b id="geser">0 m</b></div>
+  </div>
+  <div id="status" class="status ok"></div>
+  <p class="coba">Gambar ini ilustrasi, bukan skala sebenarnya. Lebar daerah yang diperiksa (230 m) dipilih sendiri untuk ilustrasi. Pilihan itu kira-kira sejalan dengan catatan GAO bahwa daerah pemeriksaan sudah bergeser sekitar 20% setelah 8 jam.</p>
+</section>
+
+<section>
+  <h2>Coba sendiri</h2>
+  <ul>
+    <li>Setelah berapa jam jam sistem meleset 0,01 detik? Setelah berapa jam perkiraan posisinya meleset lebih dari 100 m?</li>
+    <li>Kenapa me-restart sistem secara berkala bisa menjadi tambalan sementara?</li>
+    <li>Kalau 0,1 disimpan dengan 32 bit, berapa meleset perkiraan posisinya setelah 100 jam? Apakah masalahnya hilang, atau hanya tertunda?</li>
+  </ul>
+  <div class="pegangan">Yang menentukan bukan hanya seberapa besar kesalahan pada satu langkah, tetapi juga berapa kali langkah itu diulang.</div>
+</section>
+</main>
+<footer>Sumber: U.S. General Accounting Office, GAO/IMTEC-92-26 (1992); R. Skeel, "Roundoff Error and the Patriot Missile", SIAM News (1992). Video pendamping ada di kanal YouTube <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a> · <a href="../">Lab Pekan 1</a> · <a href="../../">Lab Komputasi Numerik lainnya</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const V=1676, LEBAR=230;
+let jalan=null;
+function e1(n){return 0.1-Math.floor(0.1*Math.pow(2,n))/Math.pow(2,n);}
+function fmtT(s){s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),d=s%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+d.toFixed(2).padStart(5,'0');}
+function id(x,dig){return x.toLocaleString('id-ID',{minimumFractionDigits:dig,maximumFractionDigits:dig});}
+function gambarBits(n){
+  let full='';let x=0.1;for(let i=0;i<40;i++){x*=2;if(x>=1){full+='1';x-=1;}else full+='0';}
+  let h='<span class="mono" style="font-size:15px">0,</span>';
+  for(let i=0;i<40;i++){const keep=i<n;h+='<span class="bit'+(keep&&full[i]==='1'?' satu':'')+'" style="'+(keep?'':'opacity:.25')+'">'+full[i]+'</span>';if(i===n-1)h+='<span style="display:inline-block;width:3px;height:30px;background:var(--merah);vertical-align:middle;margin:0 3px"></span>';}
+  $('bits').innerHTML=h+'<div style="font-size:13px;color:var(--merah);margin-top:4px">bit di sebelah kanan garis merah dibuang</div>';
+}
+function grafik(n,jam){
+  const c=$('grafik'),g=c.getContext('2d'),W=c.width,H=c.height,L=70,R=20,T=20,B=50;
+  g.clearRect(0,0,W,H);const maxJ=120,e=e1(n),maxE=Math.max(e*maxJ*36000*1.1,1e-9);
+  g.strokeStyle='#5B6570';g.lineWidth=1.5;g.beginPath();g.moveTo(L,T);g.lineTo(L,H-B);g.lineTo(W-R,H-B);g.stroke();
+  g.fillStyle='#5B6570';g.font='14px Calibri,Arial';g.textAlign='center';
+  for(let j=0;j<=120;j+=20){const x=L+(W-L-R)*j/maxJ;g.fillText(j,x,H-B+20);}
+  g.fillText('lama menyala (jam)',L+(W-L-R)/2,H-10);
+  g.textAlign='right';for(let k=0;k<=4;k++){const v=maxE*k/4,y=H-B-(H-T-B)*k/4;g.fillText(v===0?'0':(v<0.01?v.toExponential(1).replace('.',','):id(v,3)),L-8,y+5);}
+  g.save();g.translate(16,(H-B+T)/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText('meleset (detik)',0,0);g.restore();
+  const X=j=>L+(W-L-R)*j/maxJ,Y=v=>H-B-(H-T-B)*v/maxE;
+  g.strokeStyle='#C0392B';g.lineWidth=3;g.beginPath();g.moveTo(X(0),Y(0));g.lineTo(X(maxJ),Y(e*maxJ*36000));g.stroke();
+  const ev=e*jam*36000;g.fillStyle='#C0392B';g.beginPath();g.arc(X(jam),Y(ev),7,0,7);g.fill();
+  g.fillStyle='#1F2937';g.textAlign='left';g.font='bold 16px Calibri,Arial';g.fillText(id(ev,4)+' s',Math.min(X(jam)+10,W-110),Y(ev)-10);
+}
+function radar(geser){
+  const c=$('radar'),g=c.getContext('2d'),W=c.width,H=c.height,ty=140,mpp=2.2;
+  g.clearRect(0,0,W,H);g.setLineDash([8,8]);g.strokeStyle='#9AA3AD';g.lineWidth=2;g.beginPath();g.moveTo(20,ty);g.lineTo(W-20,ty);g.stroke();g.setLineDash([]);
+  const sx=W*0.72;
+  g.fillStyle='#C0392B';g.beginPath();g.moveTo(sx+16,ty);g.lineTo(sx-14,ty-10);g.lineTo(sx-14,ty+10);g.closePath();g.fill();
+  g.font='bold 15px Calibri,Arial';g.textAlign='center';g.fillText('Scud',sx,ty-22);
+  const gx=sx-Math.min(geser,sx/mpp-80)/1*1/mpp*1;
+  const w=LEBAR/mpp, ok=geser<=LEBAR/2;
+  g.strokeStyle=ok?'#1E7F6E':'#E07B00';g.lineWidth=3;g.strokeRect(gx-w/2,ty-40,w,80);
+  g.fillStyle=ok?'#1E7F6E':'#E07B00';g.font='14px Calibri,Arial';g.fillText('daerah yang diperiksa',gx,ty+62);
+  if(geser>1){g.strokeStyle='#E07B00';g.lineWidth=2;g.beginPath();g.moveTo(sx,ty+90);g.lineTo(gx,ty+90);g.stroke();
+    g.beginPath();g.moveTo(gx,ty+90);g.lineTo(gx+10,ty+84);g.lineTo(gx+10,ty+96);g.closePath();g.fill();
+    g.fillText(id(geser,0)+' m',(sx+gx)/2,ty+112);}
+  g.fillStyle='#1E7F6E';g.beginPath();g.arc(60,H-30,12,0,7);g.fill();g.fillStyle='#1F2937';g.textAlign='left';g.fillText('radar Patriot',80,H-25);
+}
+function perbarui(){
+  const jam=+$('jam').value,n=+$('bit').value,e=e1(n),t=jam*3600,det=Math.round(jam*36000),err=e*det,geser=err*V;
+  $('jamLbl').textContent=id(jam,1);$('bitLbl').textContent=n+' bit';
+  $('jTepat').textContent=fmtT(t);$('jSistem').textContent=fmtT(t-err);
+  $('nDetak').textContent=det.toLocaleString('id-ID');$('err').textContent=id(err,4)+' s';
+  $('simpan').textContent=id(0.1-e,12).replace(/0+$/,'');$('perDetak').textContent=(e<1e-6?e.toFixed(12).replace('.',','):id(e,9))+' s';
+  $('geser').textContent=id(geser,0)+' m';
+  const st=$('status');if(geser<=LEBAR/2){st.className='status ok';st.textContent='Scud ada di daerah yang diperiksa: sasaran terkonfirmasi';}else{st.className='status salah';st.textContent='Daerah yang diperiksa kosong: dianggap alarm palsu, Patriot tidak menembak';}
+  gambarBits(n);grafik(n,jam);radar(geser);
+}
+$('jam').oninput=perbarui;$('bit').oninput=perbarui;
+$('ke8').onclick=()=>{$('jam').value=8;perbarui();};$('ke100').onclick=()=>{$('jam').value=100;perbarui();};$('ke0').onclick=()=>{$('jam').value=0;perbarui();};
+$('main').onclick=()=>{if(jalan){clearInterval(jalan);jalan=null;$('main').textContent='Jalankan waktu';return;}
+  $('main').textContent='Hentikan';jalan=setInterval(()=>{let v=+$('jam').value+0.4;if(v>120){v=120;clearInterval(jalan);jalan=null;$('main').textContent='Jalankan waktu';}$('jam').value=v;perbarui();},50);};
+perbarui();
+</script>
+</body>
+</html>
