@@ -159,29 +159,29 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
 <!-- ===== 4 ===== -->
 <section id="s4">
   <h2>4 · Kapan tabungan habis?</h2>
-  <p class="hook">Lama tabungan bertahan = saldo ÷ (pengeluaran − pemasukan). Kalau angka pemasukan salah catat sedikit saja, kenapa jawabannya bisa meleset dua kali lipat?</p>
+  <p class="hook">Lama tabungan bertahan = saldo ÷ (pengeluaran − penghasilan). Kalau angka penghasilan salah catat sedikit saja, kenapa jawabannya bisa meleset dua kali lipat?</p>
   <div class="baris">
     <div>
       <label>Saldo: <b id="s4sv"></b> juta</label>
       <input type="range" id="s4s" min="50" max="500" step="10" value="300">
       <label>Pengeluaran per bulan: <b id="s4pv"></b> juta</label>
       <input type="range" id="s4p" min="5" max="20" step="0.1" value="10">
-      <label>Pemasukan per bulan: <b id="s4mv"></b> juta</label>
+      <label>Penghasilan per bulan: <b id="s4mv"></b> juta</label>
       <input type="range" id="s4m" min="0" max="19.9" step="0.1" value="9">
       <table style="margin-top:8px">
         <tr><td>Tabungan habis dalam</td><td class="mono" style="font-size:20px;white-space:nowrap" id="s4t"></td></tr>
-        <tr><td>Kalau pemasukan sebenarnya 5% lebih besar</td><td class="mono" id="s4naik"></td></tr>
-        <tr><td>Condition number κ = pemasukan ÷ (pengeluaran − pemasukan)</td><td class="mono" id="s4k"></td></tr>
+        <tr><td>Kalau penghasilan sebenarnya 5% lebih besar</td><td class="mono" id="s4naik"></td></tr>
+        <tr><td>Condition number κ = penghasilan ÷ (pengeluaran − penghasilan)</td><td class="mono" id="s4k"></td></tr>
       </table>
     </div>
     <div>
-      <label>Lama bertahan terhadap pemasukan (pengeluaran tetap)</label>
+      <label>Lama bertahan terhadap penghasilan (pengeluaran tetap)</label>
       <canvas id="s4kanvas" width="420" height="260"></canvas>
     </div>
   </div>
-  <div class="aha" id="s4aha">Hitungannya tidak salah. Masalahnya sensitif: kita membagi dengan selisih dua angka yang hampir sama, seperti di trip meter. Saat pemasukan mendekati pengeluaran, perubahan kecil pemasukan menggeser selisihnya secara relatif sangat besar. Condition number κ mengukur pembesaran itu: perubahan 1% pada pemasukan menjadi sekitar κ% perubahan pada hasil.</div>
+  <div class="aha" id="s4aha">Hitungannya tidak salah. Masalahnya sensitif: kita membagi dengan selisih dua angka yang hampir sama, seperti di trip meter. Saat penghasilan mendekati pengeluaran, perubahan kecil penghasilan menggeser selisihnya secara relatif sangat besar. Condition number κ mengukur pembesaran itu: perubahan 1% pada penghasilan menjadi sekitar κ% perubahan pada hasil.</div>
   <div class="pegangan">Pegangan: algoritma yang lebih canggih tidak menolong masalah yang sensitif. Yang bisa diubah adalah cara menyajikan hasilnya, misalnya sebagai rentang.</div>
-  <div class="coba">Coba sendiri: atur pemasukan 9 lalu 9,5. Berapa κ di masing-masing? Apa yang terjadi kalau pemasukan lebih besar dari pengeluaran?</div>
+  <div class="coba">Coba sendiri: atur penghasilan 9 lalu 9,5. Berapa κ di masing-masing? Apa yang terjadi kalau penghasilan lebih besar dari pengeluaran?</div>
 </section>
 
 <!-- ===== 4 ===== -->
@@ -415,7 +415,7 @@ function gambarS4(){
   c.strokeStyle='#D0D7DE';c.fillStyle='#5B6570';c.font='12px Calibri, Arial';
   for(let y=0;y<=Tm;y+=150){const py=H-B-(y/Tm)*(H-B-A);c.beginPath();c.moveTo(L,py);c.lineTo(W-8,py);c.stroke();c.fillText(y,8,py+4)}
   for(let x=0;x<=P;x+=Math.max(1,Math.round(P/5))){const px=L+(x/P)*(W-L-8);c.fillText(x,px-4,H-B+16)}
-  c.fillText('pemasukan (juta/bulan)',W/2-50,H-6);
+  c.fillText('penghasilan (juta/bulan)',W/2-50,H-6);
   c.fillText('bulan',8,14);
   c.strokeStyle='#0070C0';c.lineWidth=2;c.beginPath();let mulai=true;
   for(let i=0;i<=400;i++){const m=P*i/400*0.999;const t=S/(P-m);if(t>Tm){break}const px=L+(m/P)*(W-L-8),py=H-B-(t/Tm)*(H-B-A);if(mulai){c.moveTo(px,py);mulai=false}else c.lineTo(px,py)}
