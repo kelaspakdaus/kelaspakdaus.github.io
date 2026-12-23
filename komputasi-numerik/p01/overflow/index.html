@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Penghitung yang Kehabisan Angka (integer overflow) · Kelas Pak Daus</title>
+<meta name="description" content="Simulasi interaktif: kenapa 2.147.483.647 + 1 menjadi −2.147.483.648 pada integer 32 bit. Odometer, sign bit, dan angka 1 yang merambat.">
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav .kanan{margin-left:auto}
+main{max-width:980px;margin:0 auto;padding:16px}
+body.rekam main{max-width:430px}
+body.rekam nav,body.rekam header p{display:none}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.baris{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.baris>div{flex:1 1 300px}
+label{font-size:14px;color:var(--abu);display:block;margin:8px 0 2px}
+input[type=range]{width:100%}
+input[type=text],input[type=number]{font-size:16px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:100%}
+.besar{font-family:Consolas,"Courier New",monospace;font-size:22px;word-break:break-all}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kotak{background:#EEF4FA;border-radius:8px;padding:10px 12px;margin:10px 0}
+.aha{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px;display:none}
+.aha.tampil{display:block}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:10px;font-weight:bold;color:var(--hijau)}
+.tombol{background:var(--biru);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+.tombol.sekunder{background:#fff;color:var(--biru);border:1px solid var(--biru)}
+.merah{color:var(--merah);font-weight:bold}
+.hijau{color:var(--hijau);font-weight:bold}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--garis);padding:5px 6px;text-align:left}
+.bit{display:inline-block;width:22px;height:28px;line-height:28px;text-align:center;margin:1px;border-radius:4px;background:#EEF4FA;font-family:Consolas,monospace;font-size:15px}
+.bit.satu{background:var(--navy);color:#fff}
+.bit.tanda{outline:2px solid var(--oren)}
+.coba{margin-top:14px;font-size:15px;border-top:1px dashed var(--garis);padding-top:10px;color:var(--abu)}
+footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:var(--abu)}
+.jam{display:flex;gap:12px;flex-wrap:wrap}
+.jam div{flex:1 1 200px;background:#1F2937;color:#fff;border-radius:10px;padding:10px 12px;text-align:center}
+.jam .lbl{font-size:13px;opacity:.8}
+.jam .val{font-family:Consolas,monospace;font-size:30px;font-weight:bold}
+.jam .ok{color:#7EE2B0}.jam .lambat{color:#FFC27A}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat div{flex:1 1 160px;background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--navy)}
+.status{font-weight:bold;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:8px}
+.status.ok{background:#E3F3EF;color:var(--hijau)}.status.salah{background:#FBE5E2;color:var(--merah)}
+section{display:block;margin-bottom:16px}
+
+section{display:block}
+.lcd{background:#29302C;color:#E0F5CC;border-radius:12px;padding:10px 16px;display:inline-block;font-family:Consolas,"Courier New",monospace}
+.lcd .lab{font-size:12px;color:#A6BF99;font-weight:bold}
+.lcd .angka{font-size:44px;font-weight:bold}
+.lcd .samar{opacity:.22}
+.pilih{display:flex;flex-wrap:wrap;gap:6px}
+.pilih button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+.pilih button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+table.log{border-collapse:collapse;width:100%;font-size:15px}
+table.log th{color:var(--abu);text-align:left;font-weight:bold;border-bottom:1px solid var(--garis);padding:3px 4px}
+table.log td{padding:3px 4px;font-family:Consolas,"Courier New",monospace}
+canvas{max-width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+.odo{display:inline-flex;gap:6px;background:#222;padding:12px;border-radius:12px}
+.odo span{width:52px;height:70px;line-height:70px;text-align:center;background:#F5F5F0;border-radius:6px;font-family:Consolas,monospace;font-size:44px;font-weight:bold;transition:background .2s}
+.odo span.ganti{background:#FFD27A}
+.bits{display:flex;flex-wrap:wrap;gap:2px;margin-top:6px}
+.bits span{width:26px;height:34px;line-height:34px;text-align:center;border-radius:4px;background:#EEF4FA;font-family:Consolas,monospace;font-size:16px;font-weight:bold;transition:background .15s}
+.bits span.satu{background:var(--navy);color:#fff}
+.bits span.tanda{outline:3px solid var(--oren)}
+.bits span.ganti{background:#FFD27A !important;color:#1F2937 !important}
+.bits span.tanda.satu{background:var(--merah)}
+.nilai{font-family:Consolas,monospace;font-size:34px;font-weight:bold;background:#1F2937;color:#D9F2C4;border-radius:10px;padding:8px 14px;display:inline-block;margin-top:6px}
+.nilai.neg{background:#5A1414;color:#FFD0D0}
+.garis{font-family:Consolas,monospace;font-size:16px;line-height:1.9}
+.garis b{font-size:18px}
+select{font-size:16px;padding:4px}
+</style>
+</head>
+<body>
+<header><h1>Penghitung yang Kehabisan Angka</h1><p>Simulasi pendamping video Kelas Pak Daus · Komputasi Numerik Pekan 1</p></header>
+<main>
+<p><a href="../">← Lab interaktif Pekan 1</a></p>
+<section>
+  <h2>1 · Odometer 5 digit</h2>
+  <p class="hook">Kalau odometer menunjukkan 09999 lalu bertambah 1, angka 1 merambat ke kiri. Apa yang terjadi di 99999?</p>
+  <div class="odo" id="odo"></div> <span style="font-size:22px;font-weight:bold;color:var(--abu)">km</span>
+  <div style="margin-top:10px"><button class="tombol" id="oPlus">+1 km</button><button class="tombol sekunder" id="o9999">Mulai dari 09999</button><button class="tombol sekunder" id="o99999">Mulai dari 99999</button></div>
+  <div class="kotak" id="oInfo"></div>
+</section>
+<section>
+  <h2>2 · Counter integer di komputer</h2>
+  <p class="hook">Counter penonton YouTube dulu memakai integer 32 bit. Kenapa 2.147.483.647 + 1 menjadi −2.147.483.648?</p>
+  <div class="baris">
+    <div>
+      <label>Lebar integer</label>
+      <select id="lebar"><option value="8">8 bit</option><option value="16">16 bit</option><option value="32" selected>32 bit</option></select>
+      <label>Nilai counter</label>
+      <div class="nilai" id="nilai"></div>
+      <div style="margin-top:10px">
+        <button class="tombol" id="plus1">+1</button><button class="tombol" id="plus1000">+1000</button>
+        <button class="tombol sekunder" id="hampir">Mulai dari 10 sebelum batas</button><button class="tombol sekunder" id="nol">Nol</button>
+      </div>
+      <div class="kotak" style="font-size:15px" id="batasInfo"></div>
+    </div>
+    <div>
+      <label>Bit-bitnya. Kotak paling kiri (berbingkai oranye) adalah sign bit: 0 berarti positif, 1 berarti negatif.</label>
+      <div class="bits" id="bits"></div>
+      <label style="margin-top:12px">Urutan angka di sekitar nilai sekarang</label>
+      <div class="garis" id="garis"></div>
+    </div>
+  </div>
+  <div class="aha" id="aha">Di angka terbesar, semua bit sudah 1 kecuali sign bit. Saat ditambah 1, angka 1 merambat ke kiri sampai ke sign bit, seperti odometer. Sign bit berubah menjadi 1 dan sisanya 0. Aturan di komputer membaca pola ini bukan sebagai −0, tetapi sebagai angka paling negatif. Komputer tidak memberi pesan error sama sekali. Angkanya hanya melompat dari ujung paling positif ke ujung paling negatif.</div>
+  <div class="pegangan">Pegangan: integer selalu punya batas jangkauan. Karena komputer tidak memunculkan error saat batas itu terlewati, kesalahannya bisa lolos tanpa kita sadari. Istilahnya: integer overflow.</div>
+  <div class="kotak" style="font-size:14px">Kisah nyata: Desember 2014, jumlah penonton video musik Gangnam Style melewati 2.147.483.647, dan YouTube mengumumkan counternya sudah dinaikkan ke 64 bit. YouTube belakangan menjelaskan bahwa counter sudah dipindahkan beberapa bulan sebelumnya, dan angka yang berputar di layar hanyalah easter egg. Sumber: TIME, Desember 2014 (mengutip pernyataan YouTube kepada Variety); BBC News, Desember 2014.</div>
+  <div class="coba">Coba sendiri: (1) pilih 8 bit, berapa hasil 127 + 1? (2) Pilih 32 bit, tekan "Mulai dari 10 sebelum batas", lalu +1 sepuluh kali, dan perhatikan sign bit. (3) Berapa batas terbesar untuk 16 bit, dan kenapa sama dengan 2 pangkat 15 dikurangi 1?</div>
+</section>
+</main>
+<footer style="text-align:center;font-size:13px;color:var(--abu);padding:14px">Muhammad Firdaus Syawaludin Lubis, Ph.D. · Departemen Teknik Elektro FTUI · Video di kanal YouTube <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const tik=ms=>new Promise(r=>setTimeout(r,ms));
+// ---------- odometer ----------
+let odo=9999, sibukO=false;
+function tampilOdo(ganti=-1){ const s=String(odo).padStart(5,'0'); $('odo').innerHTML=[...s].map((d,i)=>`<span class="${i>=ganti&&ganti>=0?'ganti':''}">${d}</span>`).join(''); }
+async function plusOdo(){ if(sibukO) return; sibukO=true;
+  const s=[...String(odo).padStart(5,'0')]; let i=4;
+  while(i>=0){ if(s[i]==='9'){ s[i]='0'; odo=+s.join(''); tampilOdoArr(s,i); await tik(260); i--; } else { s[i]=String(+s[i]+1); odo=+s.join(''); tampilOdoArr(s,i); await tik(260); break; } }
+  const lewat=i<0; odo=+s.join('');
+  $('oInfo').innerHTML=lewat?'<span class="merah">99999 + 1 = 00000</span>. Angka 1 merambat sampai ujung kiri dan tidak ada tempat lagi, sehingga odometer kembali ke awal.':'Angka 1 merambat ke kiri selama digitnya 9. Contoh: 09999 + 1 = 10000.';
+  tampilOdo(); sibukO=false; }
+function tampilOdoArr(s,i){ $('odo').innerHTML=s.map((d,k)=>`<span class="${k===i?'ganti':''}">${d}</span>`).join(''); }
+$('oPlus').onclick=plusOdo; $('o9999').onclick=()=>{odo=9999;tampilOdo();$('oInfo').textContent='Odometer menunjukkan 09999. Tekan +1 km.';};
+$('o99999').onclick=()=>{odo=99999;tampilOdo();$('oInfo').textContent='Odometer menunjukkan 99999. Tekan +1 km.';};
+tampilOdo(); $('oInfo').textContent='Odometer menunjukkan 09999. Tekan +1 km.';
+// ---------- integer ----------
+let n=0n, sibuk=false;
+const fmt=x=>(x<0n?'−':'')+(x<0n?-x:x).toLocaleString('id-ID');
+function batas(){ const b=BigInt($('lebar').value); return {b,maks:(1n<<(b-1n))-1n,min:-(1n<<(b-1n)),mod:1n<<b}; }
+function bungkus(x){ const {maks,min,mod}=batas(); let y=((x-min)%mod+mod)%mod+min; return y; }
+function pola(x){ const {b}=batas(); const u=x<0n?x+(1n<<b):x; return u.toString(2).padStart(Number(b),'0'); }
+function gambar(bits,ganti=-1){ $('bits').innerHTML=[...bits].map((c,i)=>`<span class="${c==='1'?'satu':''}${i===0?' tanda':''}${i>=ganti&&ganti>=0?' ganti':''}">${c}</span>`).join(''); }
+function tampil(){ const {b,maks,min}=batas();
+  $('nilai').textContent=fmt(n); $('nilai').className='nilai'+(n<0n?' neg':'');
+  gambar(pola(n));
+  $('batasInfo').innerHTML=`Dengan ${b} bit, 1 bit dipakai sebagai sign bit, jadi tersisa ${b-1n} bit untuk angka.<br>Angka terbesar = 2<sup>${b-1n}</sup> − 1 = <b>${fmt(maks)}</b><br>Angka paling negatif = −2<sup>${b-1n}</sup> = <b>${fmt(min)}</b>`;
+  const ar=[-2n,-1n,0n,1n,2n].map(d=>bungkus(n+d));
+  $('garis').innerHTML=ar.map((v,i)=>{ const s=fmt(v); const lompat=i>0&&ar[i-1]===maks; return (lompat?'<span class="merah"> ↷ melompat ke ujung paling negatif ↷ </span><br>':(i?' → ':''))+(i===2?`<b>${s}</b>`:s); }).join('');
+}
+async function tambah(k){ if(sibuk) return; sibuk=true;
+  const {maks}=batas(); const lewat=n+k>maks;
+  if(k===1n){ // animasi perambatan
+    const a=[...pola(n)]; let i=a.length-1;
+    while(i>=0){ if(a[i]==='1'){ a[i]='0'; gambar(a.join(''),i); await tik(a.length>16?45:90); i--; } else { a[i]='1'; gambar(a.join(''),i); await tik(250); break; } }
+  }
+  n=bungkus(n+k); tampil(); if(lewat) $('aha').classList.add('tampil'); sibuk=false; }
+$('plus1').onclick=()=>tambah(1n); $('plus1000').onclick=()=>tambah(1000n);
+$('hampir').onclick=()=>{ n=batas().maks-9n; tampil(); };
+$('nol').onclick=()=>{ n=0n; tampil(); };
+$('lebar').onchange=()=>{ n=0n; tampil(); };
+tampil();
+</script>
+</body>
+</html>
