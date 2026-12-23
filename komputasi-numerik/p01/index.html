@@ -191,6 +191,7 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
 <section id="s5">
   <h2>5 · Penghitung yang kehabisan angka</h2>
   <p class="hook">Bilangan bulat di komputer punya batas. Apa yang terjadi kalau kita menambah satu di batas itu?</p>
+  <p class="kotak">Animasi lengkap, dengan odometer dan angka 1 yang merambat sampai sign bit: <a href="overflow/">Penghitung yang Kehabisan Angka</a></p>
   <div class="baris">
     <div>
       <label>Lebar penghitung (bilangan bulat bertanda)</label>
@@ -207,15 +208,15 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
       </div>
     </div>
     <div>
-      <label>Bit-bitnya (bit paling kiri, berbingkai oranye, adalah bit tanda)</label>
+      <label>Bit-bitnya (bit paling kiri, berbingkai oranye, adalah sign bit: 0 positif, 1 negatif)</label>
       <div id="s5bits"></div>
       <label>Batas terbesar</label>
       <div class="mono" id="s5maks"></div>
     </div>
   </div>
-  <div class="kotak" style="font-size:15px">Kisah nyata: penghitung tayangan YouTube dulu memakai bilangan bulat 32 bit, dengan batas 2.147.483.647. Desember 2014, video Gangnam Style melewati angka itu, dan YouTube mengumumkan bahwa penghitungnya sudah dinaikkan ke 64 bit. YouTube juga menyatakan penghitung sudah dipindah berbulan-bulan sebelumnya, dan angka yang berputar-putar di layar hanyalah easter egg. Sumber: BBC dan Guinness World Records (2014).</div>
-  <div class="aha" id="s5aha">Di batas, semua bit selain bit tanda bernilai 1. Menambah satu membuat bit tanda menjadi 1 dan sisanya 0. Dalam aturan bilangan bertanda, pola itu artinya bilangan paling negatif. Komputer tidak memberi pesan error. Angkanya hanya berputar balik.</div>
-  <div class="pegangan">Pegangan: bilangan bulat punya batas, dan melewatinya tidak memunculkan error.</div>
+  <div class="kotak" style="font-size:15px">Kisah nyata: counter jumlah penonton YouTube dulu memakai integer 32 bit, dengan batas 2.147.483.647. Desember 2014, video musik Gangnam Style melewati angka itu, dan YouTube mengumumkan counternya sudah dinaikkan ke 64 bit. YouTube belakangan menjelaskan bahwa counter sudah dipindahkan beberapa bulan sebelumnya, dan angka yang berputar di layar hanyalah easter egg. Sumber: TIME, Desember 2014 (mengutip pernyataan YouTube kepada Variety); BBC News, Desember 2014.</div>
+  <div class="aha" id="s5aha">Di batas, semua bit bernilai 1 kecuali sign bit. Menambah 1 membuat angka 1 merambat sampai ke sign bit, sehingga sign bit menjadi 1 dan sisanya 0. Aturan di komputer membaca pola itu bukan sebagai −0, tetapi sebagai angka paling negatif. Komputer tidak memberi pesan error. Angkanya hanya melompat dari ujung paling positif ke ujung paling negatif.</div>
+  <div class="pegangan">Pegangan: integer selalu punya batas jangkauan, dan melewatinya tidak memunculkan error. Istilahnya: integer overflow.</div>
   <div class="coba">Coba sendiri: dengan 8 bit, berapa nilai setelah 127 + 1? Kalau sebuah alat menyimpan "sisa waktu dalam jam" sebagai 8 bit, angka berapa yang akan tampil kalau sisa waktunya 150 jam?</div>
 </section>
 
