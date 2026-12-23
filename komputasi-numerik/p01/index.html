@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab Interaktif Pekan 1: Angka di Komputer Tidak Sepolos Kelihatannya</title>
-<meta name="claude:search" content="Lab interaktif berbahasa Indonesia tentang cara komputer menyimpan angka, dengan lima bagian yang bisa dicoba: 0,1 + 0,2, jam Patriot yang makin meleset karena 0,1 tidak tersimpan tepat, kecepatan dari trip meter dengan kurva U error, condition number pada perkiraan kapan tabungan habis, dan overflow integer pada counter penonton.">
+<meta name="claude:search" content="Lab interaktif berbahasa Indonesia tentang cara komputer menyimpan angka, dengan lima bagian yang bisa dicoba: 0,1 + 0,2, jam Patriot yang makin meleset karena 0,1 tidak tersimpan tepat, kecepatan dari trip meter dengan kurva U error, faktor pembesar (condition number) pada perkiraan kapan tabungan habis, dan overflow integer pada counter penonton.">
 <style>
 :root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
 *{box-sizing:border-box}
@@ -161,6 +161,7 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
 <section id="s4">
   <h2>4 · Kapan tabungan habis?</h2>
   <p class="hook">Lama tabungan bertahan = saldo ÷ (pengeluaran − penghasilan). Kalau angka penghasilan salah catat sedikit saja, kenapa jawabannya bisa meleset dua kali lipat?</p>
+  <p class="kotak">Animasi lengkap, dengan hitungan faktor pembesar langkah demi langkah: <a href="tabungan/">Hitungan Benar, Jawaban Meleset?</a></p>
   <div class="baris">
     <div>
       <label>Saldo: <b id="s4sv"></b> juta</label>
@@ -172,7 +173,8 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
       <table style="margin-top:8px">
         <tr><td>Tabungan habis dalam</td><td class="mono" style="font-size:20px;white-space:nowrap" id="s4t"></td></tr>
         <tr><td>Kalau penghasilan sebenarnya 5% lebih besar</td><td class="mono" id="s4naik"></td></tr>
-        <tr><td>Condition number κ = penghasilan ÷ (pengeluaran − penghasilan)</td><td class="mono" id="s4k"></td></tr>
+        <tr><td>Kalau penghasilan sebenarnya 1% lebih besar</td><td class="mono" id="s4satu"></td></tr>
+        <tr><td>Faktor pembesar = persen perubahan lama bertahan ÷ persen perubahan penghasilan (condition number)</td><td class="mono" id="s4k"></td></tr>
       </table>
     </div>
     <div>
@@ -180,9 +182,9 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
       <canvas id="s4kanvas" width="420" height="260"></canvas>
     </div>
   </div>
-  <div class="aha" id="s4aha">Hitungannya tidak salah. Masalahnya sensitif: kita membagi dengan selisih dua angka yang hampir sama, seperti di trip meter. Saat penghasilan mendekati pengeluaran, perubahan kecil penghasilan menggeser selisihnya secara relatif sangat besar. Condition number κ mengukur pembesaran itu: perubahan 1% pada penghasilan menjadi sekitar κ% perubahan pada hasil.</div>
+  <div class="aha" id="s4aha">Hitungannya tidak salah. Masalahnya sensitif: kita membagi dengan selisih dua angka yang hampir sama, seperti di trip meter. Saat penghasilan mendekati pengeluaran, perubahan kecil penghasilan menggeser selisihnya secara relatif sangat besar. Faktor pembesar mengukur pembesaran itu: kalau perubahan 1% pada penghasilan menjadi 23,5% perubahan pada lama bertahan, faktor pembesarnya 23,5% ÷ 1% ≈ 23,5 kali lipat. Dalam komputasi numerik, faktor pembesar ini disebut condition number.</div>
   <div class="pegangan">Pegangan: algoritma yang lebih canggih tidak menolong masalah yang sensitif. Yang bisa diubah adalah cara menyajikan hasilnya, misalnya sebagai rentang.</div>
-  <div class="coba">Coba sendiri: atur penghasilan 9 lalu 9,5. Berapa κ di masing-masing? Apa yang terjadi kalau penghasilan lebih besar dari pengeluaran?</div>
+  <div class="coba">Coba sendiri: atur penghasilan 9 lalu 9,5. Berapa faktor pembesarnya di masing-masing? Apa yang terjadi kalau penghasilan sama dengan atau lebih besar dari pengeluaran?</div>
 </section>
 
 <!-- ===== 4 ===== -->
@@ -408,8 +410,12 @@ function gambarS4(){
   document.getElementById('s4t').innerHTML=d<=0?'<span class="hijau">tidak pernah habis</span>':fmt(T,1)+' bulan';
   const M2=M*1.05, d2=P-M2;
   document.getElementById('s4naik').innerHTML=d2<=0?'tidak pernah habis':fmt(S/d2,1)+' bulan'+(d>0?' ('+(S/d2>T?'+':'')+fmt((S/d2/T-1)*100,0)+'%)':'');
-  document.getElementById('s4k').textContent=d>0?fmt(M/d,1):'-';
-  if(d>0&&M/d>=5) aha('s4aha');
+  const M1=M*1.01, d1=P-M1;
+  let kf=null;
+  if(d>0&&d1>0){ const pT=(S/d1/T-1)*100; kf=pT; document.getElementById('s4satu').textContent=fmt(S/d1,1)+' bulan (+'+fmt(pT,1)+'%)'; }
+  else document.getElementById('s4satu').textContent=d>0?'tidak pernah habis':'-';
+  document.getElementById('s4k').textContent=kf!==null?fmt(kf,1)+'% ÷ 1% ≈ '+fmt(kf,1)+' kali lipat':'-';
+  if(kf!==null&&kf>=5) aha('s4aha');
   const kv=document.getElementById('s4kanvas'), c=kv.getContext('2d');
   const W=kv.width,H=kv.height,L=46,B=44,A=24,Tm=600;
   c.clearRect(0,0,W,H);
