@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Hitungan Benar, Jawaban Meleset? (kapan tabungan habis) · Kelas Pak Daus</title>
+<meta name="description" content="Simulasi interaktif: kenapa salah catat penghasilan sedikit saja bisa membuat perkiraan kapan tabungan habis meleset jauh, dan cara mengukur faktor pembesarnya.">
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 0;font-size:14px;opacity:.9}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+nav .kanan{margin-left:auto}
+main{max-width:980px;margin:0 auto;padding:16px}
+body.rekam main{max-width:430px}
+body.rekam nav,body.rekam header p{display:none}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.baris{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.baris>div{flex:1 1 300px}
+label{font-size:14px;color:var(--abu);display:block;margin:8px 0 2px}
+input[type=range]{width:100%}
+input[type=text],input[type=number]{font-size:16px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:100%}
+.besar{font-family:Consolas,"Courier New",monospace;font-size:22px;word-break:break-all}
+.mono{font-family:Consolas,"Courier New",monospace}
+.kotak{background:#EEF4FA;border-radius:8px;padding:10px 12px;margin:10px 0}
+.aha{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px;display:none}
+.aha.tampil{display:block}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:10px;font-weight:bold;color:var(--hijau)}
+.tombol{background:var(--biru);color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:15px;cursor:pointer;margin:4px 4px 4px 0}
+.tombol.sekunder{background:#fff;color:var(--biru);border:1px solid var(--biru)}
+.merah{color:var(--merah);font-weight:bold}
+.hijau{color:var(--hijau);font-weight:bold}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-bottom:1px solid var(--garis);padding:5px 6px;text-align:left}
+.bit{display:inline-block;width:22px;height:28px;line-height:28px;text-align:center;margin:1px;border-radius:4px;background:#EEF4FA;font-family:Consolas,monospace;font-size:15px}
+.bit.satu{background:var(--navy);color:#fff}
+.bit.tanda{outline:2px solid var(--oren)}
+.coba{margin-top:14px;font-size:15px;border-top:1px dashed var(--garis);padding-top:10px;color:var(--abu)}
+footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:var(--abu)}
+.jam{display:flex;gap:12px;flex-wrap:wrap}
+.jam div{flex:1 1 200px;background:#1F2937;color:#fff;border-radius:10px;padding:10px 12px;text-align:center}
+.jam .lbl{font-size:13px;opacity:.8}
+.jam .val{font-family:Consolas,monospace;font-size:30px;font-weight:bold}
+.jam .ok{color:#7EE2B0}.jam .lambat{color:#FFC27A}
+.stat{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.stat div{flex:1 1 160px;background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-family:Consolas,monospace;font-size:20px;color:var(--navy)}
+.status{font-weight:bold;padding:8px 12px;border-radius:8px;display:inline-block;margin-top:8px}
+.status.ok{background:#E3F3EF;color:var(--hijau)}.status.salah{background:#FBE5E2;color:var(--merah)}
+section{display:block;margin-bottom:16px}
+
+section{display:block}
+.lcd{background:#29302C;color:#E0F5CC;border-radius:12px;padding:10px 16px;display:inline-block;font-family:Consolas,"Courier New",monospace}
+.lcd .lab{font-size:12px;color:#A6BF99;font-weight:bold}
+.lcd .angka{font-size:44px;font-weight:bold}
+.lcd .samar{opacity:.22}
+.pilih{display:flex;flex-wrap:wrap;gap:6px}
+.pilih button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+.pilih button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+table.log{border-collapse:collapse;width:100%;font-size:15px}
+table.log th{color:var(--abu);text-align:left;font-weight:bold;border-bottom:1px solid var(--garis);padding:3px 4px}
+table.log td{padding:3px 4px;font-family:Consolas,"Courier New",monospace}
+canvas{max-width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+.pilih{display:flex;flex-wrap:wrap;gap:6px}
+.pilih button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+.pilih button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+.langkah{font-size:15px;line-height:1.7}
+.langkah b{font-family:Consolas,"Courier New",monospace}
+.besarFaktor{font-size:30px;font-weight:bold;color:var(--merah)}
+canvas{max-width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px}
+</style>
+</head>
+<body>
+<header><h1>Hitungan Benar, Jawaban Meleset?</h1><p>Simulasi pendamping video Kelas Pak Daus · Komputasi Numerik Pekan 1</p></header>
+<main>
+<p><a href="../">← Lab interaktif Pekan 1</a></p>
+<section>
+  <h2>Kapan tabungan habis?</h2>
+  <p class="hook">Hitungannya sederhana dan komputernya tidak salah hitung. Kenapa salah catat penghasilan sedikit saja bisa membuat jawabannya meleset jauh?</p>
+  <div class="kotak">lama bertahan = saldo ÷ (pengeluaran − penghasilan)<br>
+  Contoh: 300 juta ÷ (10 juta − 9 juta per bulan) = 300 juta ÷ 1 juta per bulan = 300 bulan.<br>
+  faktor pembesar = persen perubahan lama bertahan ÷ persen perubahan penghasilan. Hasilnya angka kali lipat, bukan persen.<br>
+  Semua angka di halaman ini contoh buatan.</div>
+  <div class="baris">
+    <div>
+      <label>Saldo tabungan: <b id="vS"></b> juta</label>
+      <input type="range" id="iS" min="50" max="500" step="10" value="300">
+      <label>Pengeluaran per bulan: <b id="vP"></b> juta</label>
+      <input type="range" id="iP" min="5" max="20" step="0.5" value="10">
+      <label>Penghasilan tercatat per bulan: <b id="vM"></b> juta</label>
+      <input type="range" id="iM" min="0" max="20" step="any" value="9">
+      <label>Penghasilan sebenarnya lebih besar dari yang tercatat sebesar</label>
+      <div class="pilih" id="pE"><button data-v="1" class="aktif">1%</button><button data-v="5">5%</button><button data-v="10">10%</button></div>
+      <div style="margin-top:10px"><button class="tombol" id="bJalan">Geser penghasilan mendekati pengeluaran</button><button class="tombol sekunder" id="bUlang">Kembali ke 9 juta</button></div>
+    </div>
+    <div class="langkah" id="langkah"></div>
+  </div>
+  <label style="margin-top:14px">Lama bertahan (bulan) terhadap penghasilan (juta per bulan). Titik hijau: penghasilan tercatat. Titik oranye: penghasilan sebenarnya.</label>
+  <canvas id="kv" width="940" height="360"></canvas>
+  <label style="margin-top:14px">Faktor pembesar terhadap penghasilan (dihitung dengan perubahan 1%)</label>
+  <canvas id="kf" width="940" height="220"></canvas>
+  <div class="aha" id="aha">Hitungannya tidak salah. Masalahnya sendiri yang sensitif: kita membagi dengan selisih dua angka yang hampir sama. Saat penghasilan mendekati pengeluaran, selisihnya kecil sekali, sehingga perubahan kecil pada penghasilan mengubah selisih itu secara relatif sangat besar. Faktor pembesar mengukur seberapa besar kesalahan itu diperbesar. Di garis putus-putus, penghasilan sama dengan pengeluaran, selisihnya 0, dan tabungan tidak akan pernah habis.</div>
+  <div class="pegangan">Pegangan: cara hitung secanggih apa pun tidak menolong masalah yang sensitif. Sampaikan hasilnya sebagai rentang, bukan satu angka. Dalam komputasi numerik, kesalahan pada angka masukan disebut input error, dan faktor pembesarnya disebut condition number.</div>
+  <div class="coba">Coba sendiri: (1) penghasilan tercatat 9 juta dengan perubahan 1%, lalu 9,5 juta. Berapa faktor pembesarnya? (2) Pilih 5% pada 9 juta: berapa kali lipat lama bertahannya berubah? (3) Geser penghasilan sampai sama dengan pengeluaran. Apa yang terjadi?</div>
+</section>
+</main>
+<footer style="text-align:center;font-size:13px;color:var(--abu);padding:14px">Muhammad Firdaus Syawaludin Lubis, Ph.D. · Departemen Teknik Elektro FTUI · Video di kanal YouTube <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const f=(x,d)=>{const s=x.toFixed(d).replace('.',','); return s.replace(/\B(?=(\d{3})+(?!\d))/g,'.').replace(/\.(?=\d*,)/g,m=>m)};
+function rp(x){ // juta -> teks
+  if(Math.abs(x)<0.1) return f(x*1000,0)+' ribu';
+  let s=(Math.round(x*1000)/1000).toString().replace('.',','); return s+' juta';
+}
+const tb=t=>{const r=Math.round(t*10)/10; return (Number.isInteger(r)?f(r,0):f(r,1))+' bulan';};
+let mJalan=null, E=1, jalan=false, tAkhir=0, sudahLonjak=false;
+const TMAX=1200;
+function hitung(S,P,M){ return P-M>0 ? S/(P-M) : Infinity; }
+function faktor1(P,M){ const d0=P-M, d1=P-1.01*M; if(d0<=0||d1<=0) return Infinity; return (d0/d1-1)*100; }
+function render(){
+  const S=+$('iS').value, P=+$('iP').value, M=+$('iM').value;
+  $('vS').textContent=f(S,0); $('vP').textContent=f(P,1); $('vM').textContent=f(Math.round(M*100)/100,2);
+  const dM=M*E/100, M2=M+dM, T1=hitung(S,P,M), T2=hitung(S,P,M2);
+  let h='';
+  h+='1. persen perubahan penghasilan = <b>'+rp(dM)+' ÷ '+rp(M)+' × 100% = '+f(E,0)+'%</b><br>';
+  if(!isFinite(T1)){
+    h+='2. lama bertahan = '+f(S,0)+' juta ÷ ('+rp(P)+' − '+rp(M)+') : selisihnya 0 atau negatif, <span class="hijau">tabungan tidak akan pernah habis</span>, karena pengeluaran tidak lebih besar dari penghasilan.';
+  } else {
+    h+='2. lama bertahan awal = <b>'+f(S,0)+' juta ÷ ('+rp(P)+' − '+rp(M)+') = '+f(S,0)+' juta ÷ '+rp(P-M)+' ≈ '+tb(T1)+'</b><br>';
+    if(!isFinite(T2)){
+      h+='3. lama bertahan baru = '+f(S,0)+' juta ÷ ('+rp(P)+' − '+rp(M2)+'): selisihnya 0 atau negatif, <span class="hijau">tabungan tidak akan pernah habis</span>.<br>';
+      h+='Perubahan '+f(E,0)+'% pada penghasilan sudah cukup untuk mengubah jawaban dari '+tb(T1)+' menjadi "tidak pernah habis".';
+    } else {
+      const pT=(T2/T1-1)*100, k=pT/E;
+      h+='3. lama bertahan baru = <b>'+f(S,0)+' juta ÷ ('+rp(P)+' − '+rp(M2)+') = '+f(S,0)+' juta ÷ '+rp(P-M2)+' ≈ '+tb(T2)+'</b><br>';
+      h+='4. persen perubahan lama bertahan = <b>('+tb(T2)+' − '+tb(T1)+') ÷ '+tb(T1)+' × 100% ≈ '+f(pT,1)+'%</b><br>';
+      h+='5. faktor pembesar = <b>'+f(pT,1)+'% ÷ '+f(E,0)+'%</b> ≈ <span class="besarFaktor">'+f(k,1)+'</span> kali lipat<br>';
+      h+='Artinya, penghasilan meleset '+f(E,0)+'%, tetapi lama bertahan meleset sekitar '+f(pT,1)+'%.';
+      if(k>=20) sudahLonjak=true;
+    }
+  }
+  $('langkah').innerHTML=h;
+  if(sudahLonjak || M>=P) $('aha').classList.add('tampil');
+  gambar(S,P,M,M2,T1,T2); gambarF(P,M);
+}
+function sumbu(c,W,H,L,B,T,R,P,ymax,ylab,ystep){
+  c.font='13px Calibri, Arial'; c.fillStyle='#5B6570'; c.strokeStyle='#E5E9ED';
+  const xmax=Math.max(P*1.15,P+1);
+  for(let v=0;v<=ymax+1e-9;v+=ystep){const y=H-B-v/ymax*(H-B-T); c.beginPath();c.moveTo(L,y);c.lineTo(W-R,y);c.stroke();c.fillText(f(v,0),6,y+4);}
+  const st=xmax>12?4:2; for(let x=0;x<=xmax;x+=st){const px=L+x/xmax*(W-L-R); c.fillText(f(x,0),px-4,H-B+18);}
+  c.fillText(ylab,L+4,T-8); c.fillText('penghasilan (juta per bulan)',W/2-70,H-6);
+  c.strokeStyle='#1F2937'; c.beginPath(); c.moveTo(L,T-4); c.lineTo(L,H-B); c.lineTo(W-R,H-B); c.stroke();
+  return xmax;
+}
+function dinding(c,px,T,H,B,teks){
+  c.strokeStyle='#C0392B'; c.lineWidth=2.5; c.setLineDash([10,7]); c.beginPath(); c.moveTo(px,T-4); c.lineTo(px,H-B); c.stroke(); c.setLineDash([]); c.lineWidth=1;
+  c.fillStyle='#C0392B'; c.font='bold 13px Calibri, Arial'; c.textAlign='right'; teks.forEach((s,i)=>{c.fillStyle='rgba(255,255,255,.85)'; const w=c.measureText(s).width; c.fillRect(px-10-w,T+i*16,w+4,15); c.fillStyle='#C0392B'; c.fillText(s,px-8,T+12+i*16);}); c.textAlign='left';
+}
+function gambar(S,P,M,M2,T1,T2){
+  const kv=$('kv'), c=kv.getContext('2d'), W=kv.width, H=kv.height, L=56, R=16, T=26, B=40;
+  c.clearRect(0,0,W,H);
+  const xmax=sumbu(c,W,H,L,B,T,R,P,TMAX,'lama bertahan (bulan)',300);
+  const X=x=>L+x/xmax*(W-L-R), Y=t=>H-B-Math.min(t,TMAX*1.05)/TMAX*(H-B-T);
+  c.save(); c.beginPath(); c.rect(L,T-6,W-L-R,H-B-T+6); c.clip();
+  c.strokeStyle='#1E7F6E'; c.lineWidth=3; c.beginPath();
+  for(let i=0;i<=600;i++){const m=P*i/600*0.9995; const t=S/(P-m); i?c.lineTo(X(m),Y(t)):c.moveTo(X(m),Y(t)); if(t>TMAX*1.05) break;}
+  c.stroke(); c.lineWidth=1;
+  [[M,T1,'#1E7F6E'],[M2,T2,'#E07B00']].forEach(([m,t,col])=>{ if(!isFinite(t)||t>TMAX) return;
+    c.strokeStyle=col; c.setLineDash([5,5]); c.beginPath(); c.moveTo(L,Y(t)); c.lineTo(X(m),Y(t)); c.lineTo(X(m),H-B); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.arc(X(m),Y(t),7,0,2*Math.PI); c.fillStyle=col; c.fill(); c.font='bold 13px Calibri, Arial'; c.fillText(f(t,0)+' bulan',L+6,Y(t)-6); });
+  c.restore();
+  dinding(c,X(P),T,H,B,['penghasilan = pengeluaran','→ selisih = 0','tabungan tidak pernah habis']);
+}
+function gambarF(P,M){
+  const kv=$('kf'), c=kv.getContext('2d'), W=kv.width, H=kv.height, L=56, R=16, T=26, B=40, KM=200;
+  c.clearRect(0,0,W,H);
+  const xmax=sumbu(c,W,H,L,B,T,R,P,KM,'faktor pembesar (kali lipat)',50);
+  const X=x=>L+x/xmax*(W-L-R), Y=k=>H-B-Math.min(k,KM*1.05)/KM*(H-B-T);
+  c.save(); c.beginPath(); c.rect(L,T-6,W-L-R,H-B-T+6); c.clip();
+  c.strokeStyle='#C0392B'; c.lineWidth=3; c.beginPath(); let mulai=true;
+  for(let i=0;i<=800;i++){const m=P/1.01*i/800*0.9995; const k=faktor1(P,m); if(!isFinite(k)) break; mulai?c.moveTo(X(m),Y(k)):c.lineTo(X(m),Y(k)); mulai=false; if(k>KM*1.05) break;}
+  c.stroke(); c.lineWidth=1;
+  const k=faktor1(P,M); if(isFinite(k)&&k<=KM){ c.beginPath(); c.arc(X(M),Y(k),7,0,2*Math.PI); c.fillStyle='#1E7F6E'; c.fill(); c.font='bold 13px Calibri, Arial'; c.fillText('≈ '+f(k,1),X(M)-60,Y(k)-8); }
+  c.restore();
+  dinding(c,X(P),T,H,B,['selisih mendekati 0','→ faktor pembesar melonjak']);
+}
+function loop(now){
+  if(jalan){ const P=+$('iP').value, el=$('iM'); mJalan=(mJalan===null?+el.value:mJalan)+(now-tAkhir)/1000*0.12; let M=mJalan;
+    if(M>=P*0.985){ M=P*0.985; jalan=false; $('bJalan').textContent='Geser penghasilan mendekati pengeluaran'; }
+    el.value=M; render(); }
+  tAkhir=now; requestAnimationFrame(loop);
+}
+['iS','iP','iM'].forEach(id=>$(id).addEventListener('input',render));
+$('pE').querySelectorAll('button').forEach(b=>b.onclick=()=>{ $('pE').querySelectorAll('button').forEach(x=>x.classList.remove('aktif')); b.classList.add('aktif'); E=+b.dataset.v; render(); });
+$('bJalan').onclick=()=>{ jalan=!jalan; mJalan=null; $('bJalan').textContent=jalan?'Jeda':'Geser penghasilan mendekati pengeluaran'; };
+$('bUlang').onclick=()=>{ jalan=false; $('iM').value=9; $('bJalan').textContent='Geser penghasilan mendekati pengeluaran'; render(); };
+render(); requestAnimationFrame(loop);
+</script>
+</body>
+</html>
