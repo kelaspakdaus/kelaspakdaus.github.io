@@ -128,7 +128,8 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
 <!-- ===== 3 (baru) ===== -->
 <section id="s3">
   <h2>3 · Kecepatan dari trip meter</h2>
-  <p class="hook">Speedometer rusak. Kita hitung kecepatan dari trip meter: selisih jarak ÷ selang waktu. Makin pendek selangnya, makin teliti? Coba dulu.</p>
+  <p class="hook">Speedometer rusak. Kita hitung kecepatan dari trip meter: (bacaan 2 − bacaan 1) ÷ selang waktu. Makin pendek selangnya, makin teliti? Coba dulu.</p>
+  <p class="kotak">Animasi lengkap, dengan trip meter yang terus berjalan dan grafik kecepatan hasil hitungan: <a href="tripmeter/">Lebih Teliti, Malah Meleset?</a></p>
   <div class="baris">
     <div>
       <div class="kotak">Motor melaju tetap <b>60 km/jam</b> (1 km per menit). Antara 6 dan 4 menit sebelum pengukuran, motor berhenti 2 menit di lampu merah. Trip meter selalu membulatkan ke bawah. Semua angka ini contoh buatan.</div>
@@ -138,10 +139,10 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 20px;font-size:12px;color:
       <input type="range" id="s3dt" min="0" max="10" step="1" value="0" dir="rtl" title="Geser ke kanan untuk selang yang lebih pendek">
       <button class="tombol sekunder" id="s3ulang">Ukur lagi (posisi awal trip meter berbeda)</button>
       <table style="margin-top:8px">
-        <tr><td>Bacaan awal</td><td class="mono" id="s3r0"></td></tr>
-        <tr><td>Bacaan akhir</td><td class="mono" id="s3r1"></td></tr>
+        <tr><td>Bacaan 1</td><td class="mono" id="s3r0"></td></tr>
+        <tr><td>Bacaan 2</td><td class="mono" id="s3r1"></td></tr>
         <tr><td>Kecepatan terhitung</td><td class="mono" style="font-size:20px;white-space:nowrap" id="s3v"></td></tr>
-        <tr><td>Kecepatan sebenarnya saat itu</td><td class="mono">60 km/jam</td></tr>
+        <tr><td>Kecepatan sebenarnya saat itu</td><td class="mono">60 km per jam</td></tr>
       </table>
     </div>
     <div>
@@ -368,7 +369,7 @@ function gambarS3(){
   document.getElementById('s3r0').textContent=fmt(s3baca(s0,res),d)+' km';
   document.getElementById('s3r1').textContent=fmt(s3baca(s1,res),d)+' km';
   const v=(s3baca(s1,res)-s3baca(s0,res))/dt*60;
-  const el=document.getElementById('s3v'); el.textContent=fmt(v,1)+' km/jam'; el.className='mono'+(Math.abs(v-60)>15?' merah':'');
+  const el=document.getElementById('s3v'); el.textContent=fmt(v,1)+' km per jam'; el.className='mono'+(Math.abs(v-60)>15?' merah':'');
   if(k===0) s3coba.pendek=true; if(k>=8) s3coba.panjang=true; if(s3coba.pendek&&s3coba.panjang) aha('s3aha');
   const kv=document.getElementById('s3kanvas'), c=kv.getContext('2d');
   const W=kv.width,H=kv.height,L=40,B=40,A=16,R=10,Ym=40;
