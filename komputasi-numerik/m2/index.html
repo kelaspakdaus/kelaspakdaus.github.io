@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Rumus ABC yang Meleset · Kelas Pak Daus</title>
+<meta name="description" content="Lab interaktif: kenapa rumus ABC bisa meleset jauh di komputer. Bandingkan rumus ABC biasa dengan cara yang aman, lihat pengurangan dua angka yang hampir sama (cancellation), dan hitung faktor pembesarnya.">
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:21px}
+header p{margin:3px 0 0;font-size:14px;opacity:.92}
+header a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1060px;margin:0 auto;padding:16px}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px;margin-bottom:14px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.label{font-size:14px;color:var(--abu)}
+.tombol{background:#fff;color:var(--biru);border:1px solid var(--biru);border-radius:6px;padding:7px 12px;font-size:15px;cursor:pointer}
+.tombol.aktif{background:var(--biru);color:#fff}
+.tombol.utama{background:var(--oren);border-color:var(--oren);color:#fff}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px;display:block}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.info>div,.kotak{background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.judul{font-size:13px;color:var(--abu)}
+.nilai{font-family:Consolas,monospace;font-size:20px;word-break:break-all}
+.mono{font-family:Consolas,monospace}
+.merah{color:var(--merah);font-weight:bold}.hijau{color:var(--hijau);font-weight:bold}
+.catatan{font-size:13px;color:var(--abu);margin-top:8px}
+label.cek{font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer}
+input[type=text]{font-size:18px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:260px;font-family:Consolas,monospace}
+.bit{display:inline-block;width:22px;text-align:center;font-family:Consolas,monospace;font-size:17px;padding:4px 0;border:1px solid #b9c3cc;margin-right:1px;border-radius:3px}
+.s{background:#F6D5D5}.e{background:#D3E2F6}.m{background:#D5EED5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:12px;color:var(--hijau);font-weight:bold}
+.coba{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px}
+.coba li{margin:6px 0}
+footer{max-width:1060px;margin:0 auto;padding:6px 16px 24px;font-size:13px;color:var(--abu)}
+@media (max-width:760px){.info,.grid2{grid-template-columns:1fr}}
+table.t{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+table.t td,table.t th{border:1px solid var(--garis);padding:6px 8px;text-align:left}
+table.t th{background:#EEF4FA;color:var(--navy)}
+input[type=range]{width:100%}
+.lebar{width:200px}
+.digit{font-family:Consolas,monospace;font-size:19px;white-space:pre;overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulasi: Rumus ABC yang Meleset</h1>
+  <p>Lab pendamping video "Rumus ABC Benar, Kok Jawabannya Meleset 25%?" · <a href="../">← Komputasi Numerik</a></p>
+  <p>Semua hitungan di lab ini memakai angka float64 di browser, sama seperti float di Python.</p>
+</header>
+<nav>
+  <button data-s="s1" class="aktif">1 · Program Dinda</button>
+  <button data-s="s2">2 · Makin besar b, makin kacau</button>
+  <button data-s="s3">3 · Bedah pengurangan</button>
+  <button data-s="s4">4 · Coba tanya</button>
+</nav>
+<main>
+
+<section id="s1" class="aktif">
+  <h2>Program Dinda vs cara yang aman</h2>
+  <p class="hook">Rumusnya sama-sama benar. Kenapa hasilnya bisa berbeda jauh?</p>
+  <div class="kontrol">
+    <span class="label">a</span><input type="text" id="ia" value="1" class="lebar">
+    <span class="label">b</span><input type="text" id="ib" value="100000000" class="lebar">
+    <span class="label">c</span><input type="text" id="ic" value="1" class="lebar">
+    <button class="tombol utama" id="hitung">Hitung</button>
+  </div>
+  <div class="kontrol">
+    <span class="label">contoh b:</span>
+    <button class="tombol cb" data-b="1000">1.000</button>
+    <button class="tombol cb" data-b="100000">100.000</button>
+    <button class="tombol cb" data-b="100000000">100.000.000</button>
+    <button class="tombol cb" data-b="1000000000">1.000.000.000</button>
+  </div>
+  <div class="grid2">
+    <div class="kotak"><div class="judul">Program Dinda: x kecil = (−b + √(b² − 4ac)) / 2a</div><div class="nilai" id="oNaif">–</div></div>
+    <div class="kotak"><div class="judul">Cara aman: x besar dulu, lalu x kecil = c / (a · x besar)</div><div class="nilai" id="oAman">–</div></div>
+  </div>
+  <div class="info">
+    <div><div class="judul">x besar = (−b − √(b² − 4ac)) / 2a</div><div class="nilai" id="oBesar">–</div></div>
+    <div><div class="judul">beda program Dinda dari cara aman</div><div class="nilai" id="oBeda">–</div></div>
+    <div><div class="judul">angka penting yang masih bisa dipercaya (perkiraan)</div><div class="nilai" id="oDigit">–</div></div>
+  </div>
+  <p class="catatan">Cara aman hanya terkena pembulatan biasa (sekitar 16 angka penting), jadi di sini dipakai sebagai pembanding. Lab ini menghitung akar yang nilai mutlaknya kecil; kalau b² − 4ac negatif, akarnya tidak real.</p>
+  <div class="pegangan">Rumus ABC tidak salah. Yang bermasalah adalah langkah −b + √(b² − 4ac) ketika dua angka itu hampir sama besar.</div>
+</section>
+
+<section id="s2">
+  <h2>Makin besar b, makin kacau</h2>
+  <p class="hook">Untuk x² + bx + 1 = 0, seberapa jauh program Dinda meleset kalau b terus dibesarkan?</p>
+  <canvas id="grafik" width="1000" height="440"></canvas>
+  <div class="kontrol" style="margin-top:10px"><span class="label">geser b:</span><input type="range" id="sb" min="1" max="10" step="0.05" value="8"></div>
+  <div class="info">
+    <div><div class="judul">b</div><div class="nilai" id="gB">–</div></div>
+    <div><div class="judul">kesalahan relatif program Dinda</div><div class="nilai" id="gNaif">–</div></div>
+    <div><div class="judul">kesalahan relatif cara aman</div><div class="nilai" id="gAman">–</div></div>
+  </div>
+  <p class="catatan">Sumbu tegak memakai skala log: tiap garis naik berarti kesalahannya 10 kali lebih besar. Titik di paling atas (100%) artinya hasilnya sudah tidak ada digit yang benar, misalnya 0.</p>
+</section>
+
+<section id="s3">
+  <h2>Bedah langkah pengurangan</h2>
+  <p class="hook">Apa yang sebenarnya terjadi di dalam −b + √(b² − 4ac)?</p>
+  <div class="kontrol"><span class="label">b (dengan a = 1, c = 1):</span><input type="text" id="bb" value="100000000" class="lebar"><button class="tombol utama" id="bedah">Bedah</button></div>
+  <div class="kotak digit" id="dTabel">–</div>
+  <table class="t">
+    <tr><th>besaran</th><th>nilai</th><th>asalnya</th></tr>
+    <tr><td>jarak antarangka di sekitar √(b² − 4ac)</td><td class="mono" id="tJarak">–</td><td>sifat float64: 52 bit di belakang angka biner pertama</td></tr>
+    <tr><td>pembulatan paling buruk</td><td class="mono" id="tBulat">–</td><td>setengah jarak antarangka</td></tr>
+    <tr><td>selisih yang seharusnya, b − √(b² − 4ac)</td><td class="mono" id="tSel">–</td><td>dihitung dengan cara aman: 4ac / (b + √(b² − 4ac))</td></tr>
+    <tr><td>selisih yang dihitung komputer</td><td class="mono" id="tSelK">–</td><td>pengurangan langsung</td></tr>
+    <tr><td>faktor pembesar langkah pengurangan</td><td class="mono" id="tKappa">–</td><td>κ = y / (b − y), dengan y = √(b² − 4ac)</td></tr>
+    <tr><td>perkiraan kesalahan relatif paling buruk</td><td class="mono" id="tPred">–</td><td>pembulatan paling buruk ÷ selisih yang seharusnya</td></tr>
+    <tr><td>kesalahan relatif yang benar-benar terjadi</td><td class="mono" id="tReal">–</td><td>bandingkan dua baris selisih di atas</td></tr>
+  </table>
+  <p class="catatan">Angka dengan banyak digit di atas adalah nilai yang benar-benar tersimpan di float64, ditulis dalam desimal.</p>
+</section>
+
+<section id="s4">
+  <h2>Coba tanya</h2>
+  <div class="coba"><ol>
+    <li>Di Bagian 1, mulai b berapa kira-kira program Dinda meleset lebih dari 1%? Cek dugaanmu dengan Bagian 2.</li>
+    <li>Ubah c menjadi −1 di Bagian 1. Apakah program Dinda masih bermasalah? Kenapa?</li>
+    <li>Kalau b negatif, misalnya −100.000.000, akar mana yang dihitung dengan pengurangan dua angka yang hampir sama? Bagaimana cara aman harus diubah?</li>
+    <li>Di Bagian 3, coba b = 1.000.000.000. Kenapa selisih yang dihitung komputer menjadi 0?</li>
+    <li>Faktor pembesar soalnya sendiri hanya sekitar 1. Jelaskan dengan kata-katamu sendiri kenapa jawabannya tetap bisa meleset jauh.</li>
+  </ol></div>
+  <p class="catatan">Tulis jawabanmu di kolom komentar video. Jawaban tidak disediakan di sini.</p>
+</section>
+</main>
+<footer>Muhammad Firdaus Syawaludin Lubis, Ph.D. · Departemen Teknik Elektro FTUI · <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a></footer>
+
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('aktif',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('aktif',s.id===b.dataset.s));
+  if(b.dataset.s==='s2')grafik();
+});
+const SUP={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function ilmiah(x,d=6){
+  if(!isFinite(x))return 'tidak terdefinisi';
+  if(x===0)return '0';
+  const s=x.toExponential(d-1).split('e');let m=s[0].replace('-','−').replace('.',','),e=parseInt(s[1]);
+  if(e===0)return m;
+  return m+' × 10'+String(e).split('').map(c=>SUP[c]).join('');
+}
+function biasa(x){return x.toLocaleString('id-ID',{maximumFractionDigits:6})}
+function persen(r){if(!isFinite(r))return '–';if(r>=0.01)return (r*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';return ilmiah(r*100,2)+'%'}
+function baca(id){return parseFloat(document.getElementById(id).value.replace(/\./g,'').replace(',','.'))}
+function bacaRaw(id){const v=document.getElementById(id).value.trim();return v.includes(',')?parseFloat(v.replace(/\./g,'').replace(',','.')):parseFloat(v.replace(/\.(?=\d{3}(\D|$))/g,''))}
+function jarak(x){x=Math.abs(x);if(x===0)return 5e-324;const dv=new DataView(new ArrayBuffer(8));dv.setFloat64(0,x);const hi=dv.getUint32(0),lo=dv.getUint32(4);dv.setUint32(4,(lo+1)>>>0);if(lo===0xFFFFFFFF)dv.setUint32(0,hi+1);return dv.getFloat64(0)-x}
+function akar(a,b,c){
+  const D=b*b-4*a*c;if(D<0)return null;const y=Math.sqrt(D);
+  const n1=(-b+y)/(2*a),n2=(-b-y)/(2*a);
+  const naifKecil=Math.abs(n1)<=Math.abs(n2)?n1:n2;
+  const q=-(b+(b>=0?1:-1)*y)/2;const besar=q/a,kecil=(q!==0)?c/q:0;
+  return {y,naifKecil,besar,kecil};
+}
+// ---------- bagian 1 ----------
+function hitung(){
+  const a=bacaRaw('ia'),b=bacaRaw('ib'),c=bacaRaw('ic');
+  const r=(a&&isFinite(b)&&isFinite(c))?akar(a,b,c):null;
+  const ids=['oNaif','oAman','oBesar','oBeda','oDigit'];
+  if(!r){ids.forEach(i=>document.getElementById(i).textContent='–');document.getElementById('oNaif').textContent='akar tidak real / a = 0';return}
+  document.getElementById('oNaif').textContent=ilmiah(r.naifKecil,16);
+  document.getElementById('oAman').textContent=ilmiah(r.kecil,16);
+  document.getElementById('oBesar').textContent=ilmiah(r.besar,16);
+  const beda=r.kecil===0?0:Math.abs(r.naifKecil-r.kecil)/Math.abs(r.kecil);
+  const el=document.getElementById('oBeda');el.textContent=persen(beda);el.className='nilai '+(beda>1e-6?'merah':'hijau');
+  const dg=beda===0?16:Math.max(0,Math.min(16,Math.floor(-Math.log10(beda))));
+  document.getElementById('oDigit').textContent=dg+' dari sekitar 16';
+}
+document.getElementById('hitung').onclick=hitung;
+document.querySelectorAll('.cb').forEach(t=>t.onclick=()=>{document.getElementById('ib').value=t.dataset.b;document.getElementById('ia').value='1';document.getElementById('ic').value='1';hitung()});
+['ia','ib','ic'].forEach(i=>document.getElementById(i).addEventListener('keydown',e=>{if(e.key==='Enter')hitung()}));
+hitung();
+// ---------- bagian 2 ----------
+const cv=document.getElementById('grafik'),g=cv.getContext('2d');
+function galat(b){const r=akar(1,b,1);const ref=r.kecil;return {naif:Math.max(Math.abs(r.naifKecil-ref)/Math.abs(ref),1e-17),aman:1e-17,r}}
+function grafik(){
+  const W=cv.width,H=cv.height,L=80,R=20,T=20,B=50;
+  g.clearRect(0,0,W,H);g.font='15px Calibri,Arial';
+  const X=e=>L+(e-1)/9*(W-L-R),Y=e=>T+(0-e)/17*(H-T-B);
+  g.strokeStyle='#E3E8ED';g.fillStyle='#5B6570';g.lineWidth=1;
+  for(let e=0;e>=-16;e-=2){g.beginPath();g.moveTo(L,Y(e));g.lineTo(W-R,Y(e));g.stroke();g.fillText(e===0?'100%':e===-2?'1%':'10'+String(e+2).split('').map(c=>SUP[c]).join('')+'%',8,Y(e)+5)}
+  for(let e=1;e<=10;e++){g.beginPath();g.moveTo(X(e),T);g.lineTo(X(e),H-B);g.stroke();g.fillText('10'+String(e).split('').map(c=>SUP[c]).join(''),X(e)-12,H-B+22)}
+  g.fillText('b',W-R-10,H-8);
+  g.strokeStyle='#C0392B';g.lineWidth=2.5;g.beginPath();let first=true;
+  for(let e=1;e<=10;e+=0.01){const v=Math.min(1,galat(Math.pow(10,e)).naif);const y=Y(Math.log10(v));if(first){g.moveTo(X(e),y);first=false}else g.lineTo(X(e),y)}
+  g.stroke();
+  g.fillStyle='#C0392B';g.font='bold 16px Calibri,Arial';g.fillText('program Dinda (rumus ABC langsung)',X(1.3),Y(-3));
+  g.fillStyle='#1E7F6E';g.fillText('cara aman: hanya pembulatan biasa (di bawah 10⁻¹⁴%)',X(4.3),Y(-15.3));
+  g.strokeStyle='#1E7F6E';g.setLineDash([6,5]);g.beginPath();g.moveTo(L,Y(-16));g.lineTo(W-R,Y(-16));g.stroke();g.setLineDash([]);
+  const e=+document.getElementById('sb').value,b=Math.pow(10,e),v=galat(b);
+  g.fillStyle='#0B3C6E';g.beginPath();g.arc(X(e),Y(Math.log10(Math.min(1,v.naif))),7,0,7);g.fill();
+  document.getElementById('gB').textContent=biasa(Math.round(b));
+  document.getElementById('gNaif').textContent=persen(Math.min(1,v.naif<=1e-17?0:v.naif));
+  document.getElementById('gAman').textContent='sekitar pembulatan biasa';
+}
+document.getElementById('sb').oninput=grafik;
+// ---------- bagian 3 ----------
+function desimal(x,n){const s=x.toFixed(n).replace('.',',');return s.replace(/^(\d+)/,m=>m.replace(/\B(?=(\d{3})+$)/g,'.'))}
+function bedah(){
+  const b=bacaRaw('bb');if(!(b>2)){document.getElementById('dTabel').textContent='b harus lebih dari 2';return}
+  const y=Math.sqrt(b*b-4),selK=b-y,sel=4/(b+y),jr=jarak(y);
+  const nd=Math.min(30,Math.max(6,Math.ceil(-Math.log10(sel))+4));
+  const l1=desimal(b,nd),l2=desimal(y,nd),l3=desimal(selK,nd),w=Math.max(l1.length,l2.length,l3.length)+2;
+  const pad=s=>' '.repeat(w-s.length)+s;
+  document.getElementById('dTabel').textContent=
+    'b                    = '+pad(l1)+'\n√(b² − 4) tersimpan  = '+pad(l2)+'\n'+' '.repeat(23)+'-'.repeat(w)+'\nb − √(b² − 4)        = '+pad(l3);
+  document.getElementById('tJarak').textContent=ilmiah(jr,3);
+  document.getElementById('tBulat').textContent=ilmiah(jr/2,3);
+  document.getElementById('tSel').textContent=ilmiah(sel,6);
+  document.getElementById('tSelK').textContent=ilmiah(selK,6);
+  document.getElementById('tKappa').textContent=ilmiah(y/sel,3);
+  document.getElementById('tPred').textContent=persen(jr/2/sel);
+  document.getElementById('tReal').textContent=persen(Math.abs(selK-sel)/sel);
+}
+document.getElementById('bedah').onclick=bedah;
+document.getElementById('bb').addEventListener('keydown',e=>{if(e.key==='Enter')bedah()});
+bedah();
+</script>
+</body>
+</html>
