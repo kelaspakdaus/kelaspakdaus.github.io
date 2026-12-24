@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Dunia Game yang Patah-patah dan Belang · Kelas Pak Daus</title>
+<meta name="description" content="Lab interaktif: kenapa dunia game jadi patah-patah dan belang di koordinat yang sangat jauh. Coba langkah 0,2 di dunia float32, hitung jarak antarangka, dan buktikan 16.777.216 + 1 tetap 16.777.216.">
+<style>
+:root{--biru:#0070C0;--navy:#0B3C6E;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:21px}
+header p{margin:3px 0 0;font-size:14px;opacity:.92}
+header a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1060px;margin:0 auto;padding:16px}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px;margin-bottom:14px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.label{font-size:14px;color:var(--abu)}
+.tombol{background:#fff;color:var(--biru);border:1px solid var(--biru);border-radius:6px;padding:7px 12px;font-size:15px;cursor:pointer}
+.tombol.aktif{background:var(--biru);color:#fff}
+.tombol.utama{background:var(--oren);border-color:var(--oren);color:#fff}
+canvas{width:100%;background:#DCEFFB;border:1px solid var(--garis);border-radius:8px;display:block}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.info>div,.kotak{background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.judul{font-size:13px;color:var(--abu)}
+.nilai{font-family:Consolas,monospace;font-size:20px;word-break:break-all}
+.mono{font-family:Consolas,monospace}
+.merah{color:var(--merah);font-weight:bold}.hijau{color:var(--hijau);font-weight:bold}
+.catatan{font-size:13px;color:var(--abu);margin-top:8px}
+label.cek{font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer}
+input[type=text]{font-size:18px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:260px;font-family:Consolas,monospace}
+.bit{display:inline-block;width:22px;text-align:center;font-family:Consolas,monospace;font-size:17px;padding:4px 0;border:1px solid #b9c3cc;margin-right:1px;border-radius:3px}
+.s{background:#F6D5D5}.e{background:#D3E2F6}.m{background:#D5EED5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:12px;color:var(--hijau);font-weight:bold}
+.coba{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px}
+.coba li{margin:6px 0}
+footer{max-width:1060px;margin:0 auto;padding:6px 16px 24px;font-size:13px;color:var(--abu)}
+@media (max-width:760px){.info,.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulasi: Dunia Game yang Patah-patah dan Belang</h1>
+  <p>Lab pendamping video "Kenapa 16.777.216 + 1 Tetap 16.777.216?" · <a href="../">← Komputasi Numerik</a></p>
+  <p>Game di lab ini simulasi buatan sendiri, bukan Minecraft.</p>
+</header>
+<nav>
+  <button data-s="s1" class="aktif">1 · Jalan di dunia jauh</button>
+  <button data-s="s2">2 · Bedah float32</button>
+  <button data-s="s3">3 · 16.777.216 + 1</button>
+  <button data-s="s4">4 · Coba tanya</button>
+</nav>
+<main>
+
+<section id="s1" class="aktif">
+  <h2>Jalan di dunia yang sangat jauh dari titik awal</h2>
+  <p class="hook">Setiap pembaruan posisi, pemain mencoba maju 0,2 blok. Apa yang terjadi kalau posisinya disimpan sebagai float32?</p>
+  <div class="kontrol"><span class="label">Jarak dari titik awal (blok):</span>
+    <button class="tombol jarak aktif" data-x="0">0</button>
+    <button class="tombol jarak" data-x="1000000">1.000.000</button>
+    <button class="tombol jarak" data-x="3000000">3.000.000</button>
+    <button class="tombol jarak" data-x="4200000">4.200.000</button>
+    <button class="tombol jarak" data-x="16777216">16.777.216</button>
+  </div>
+  <div class="kontrol">
+    <button class="tombol utama" id="jalan">▶ Jalan</button>
+    <button class="tombol" id="selangkah">1 pembaruan posisi</button>
+    <button class="tombol" id="ulang">Kembali ke awal</button>
+    <label class="cek"><input type="checkbox" id="bayangan" checked> Tampilkan posisi seharusnya</label>
+    <label class="cek"><input type="checkbox" id="fo"> Geser titik nol ke dekat pemain</label>
+  </div>
+  <canvas id="kanvas" width="1000" height="430"></canvas>
+  <div class="info">
+    <div><div class="judul">Jarak antarangka float32 di sini</div><div class="nilai" id="iJarak"></div></div>
+    <div><div class="judul">Langkah yang diminta → yang terjadi</div><div class="nilai" id="iLangkah"></div></div>
+    <div><div class="judul">Koordinat pemain (float32)</div><div class="nilai" id="iPos"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="kotak"><div class="judul">Jumlah pembaruan posisi</div><div class="nilai" id="iN">0</div></div>
+    <div class="kotak"><div class="judul">Maju seharusnya (n × 0,2) → maju tercatat</div><div class="nilai" id="iMaju">0 → 0</div></div>
+  </div>
+  <div class="catatan">Model sederhana: posisi pemain dan sudut-sudut benda disimpan dengan float32 (Math.fround di JavaScript), lalu digambar apa adanya. Mesin game sungguhan lebih rumit, tetapi sumber masalahnya sama. Garis tipis vertikal menandai blok yang sebenarnya.</div>
+  <div class="pegangan">Makin besar angkanya, makin renggang jarak antarangka yang bisa disimpan. Tambahan yang kurang dari setengah jarak itu hilang tanpa pesan error.</div>
+</section>
+
+<section id="s2">
+  <h2>Bedah float32: sign, eksponen, mantissa</h2>
+  <p class="hook">Ketik sebuah angka, lalu lihat bagaimana komputer menyimpannya dalam 32 digit biner.</p>
+  <div class="kontrol"><span class="label">Angka:</span> <input type="text" id="angka" value="3000000">
+    <button class="tombol" data-v="5">5</button><button class="tombol" data-v="1000000">1.000.000</button>
+    <button class="tombol" data-v="3000000">3.000.000</button><button class="tombol" data-v="4200000">4.200.000</button>
+    <button class="tombol" data-v="16777216">16.777.216</button><button class="tombol" data-v="0.1">0,1</button></div>
+  <div id="bits" style="margin:10px 0;overflow-x:auto;white-space:nowrap"></div>
+  <div class="grid2">
+    <div class="kotak"><div class="judul">Nilai yang benar-benar tersimpan</div><div class="nilai" id="bTersimpan"></div></div>
+    <div class="kotak"><div class="judul">Bentuk notasi ilmiah biner</div><div class="nilai" id="bIlmiah"></div></div>
+    <div class="kotak"><div class="judul">Eksponen (disimpan sebagai eksponen + 127)</div><div class="nilai" id="bEks"></div></div>
+    <div class="kotak"><div class="judul">Jarak antarangka di sini = 2^eksponen ÷ 2^23</div><div class="nilai" id="bJarak"></div></div>
+    <div class="kotak"><div class="judul">Angka berikutnya yang bisa disimpan</div><div class="nilai" id="bNext"></div></div>
+    <div class="kotak"><div class="judul">Perkiraan cepat: machine epsilon × angka</div><div class="nilai" id="bEps"></div></div>
+  </div>
+  <div class="catatan">Machine epsilon float32 = 1/2^23 = 1/8.388.608 ≈ 0,00000012. Perkiraan machine epsilon × angka tidak pernah lebih kecil dari jarak sebenarnya, dan paling banyak 2 kali lipatnya. Eksponen disimpan ditambah 127 agar eksponen negatif (untuk angka kecil seperti 0,1) juga bisa disimpan sebagai bilangan bulat positif.</div>
+</section>
+
+<section id="s3">
+  <h2>16.777.216 + 1 = ?</h2>
+  <p class="hook">Di Python dengan NumPy: <span class="mono">print(np.float32(16777216) + np.float32(1))</span>. Di sini kita pakai Math.fround yang setara.</p>
+  <div class="kontrol"><span class="label">Mulai dari:</span> <input type="text" id="awal3" value="16777216">
+    <span class="label">tambah:</span> <button class="tombol tambah" data-d="1">+1</button><button class="tombol tambah" data-d="2">+2</button><button class="tombol tambah" data-d="3">+3</button><button class="tombol tambah" data-d="0.2">+0,2</button></div>
+  <div class="grid2">
+    <div class="kotak"><div class="judul">Hitungan matematika</div><div class="nilai" id="h3a"></div></div>
+    <div class="kotak"><div class="judul">Hasil float32</div><div class="nilai" id="h3b"></div></div>
+  </div>
+  <canvas id="garis3" width="1000" height="170" style="background:#fff;margin-top:10px"></canvas>
+  <div class="catatan">Titik hitam: angka yang bisa disimpan float32 di sekitar nilai awal. Titik oranye: hasil matematika. Panah merah: dibulatkan ke angka terdekat. Kalau hasilnya persis di tengah (seri), dipilih angka yang digit terakhir mantissa-nya 0.</div>
+</section>
+
+<section id="s4">
+  <h2>Coba tanya</h2>
+  <div class="coba"><ol>
+    <li>Di Bagian 1, pada jarak 3.000.000, berapa blok yang tercatat setelah 80 pembaruan posisi? Bandingkan dengan 80 × 0,2. Dari mana selisihnya?</li>
+    <li>Kalau tiap langkah kecil hanya 0,1 blok, mulai jarak berapa pemain tidak bisa berjalan sama sekali? Cek dugaanmu dengan Bagian 2 dan 3.</li>
+    <li>Pada jarak 1.000.000, langkah 0,2 tercatat sebagai berapa? Kenapa di layar game tetap terlihat mulus?</li>
+    <li>Aktifkan "Geser titik nol ke dekat pemain" di 16.777.216. Apa yang berubah, dan kenapa?</li>
+    <li>Ketik 0,1 di Bagian 2. Apakah 0,1 tersimpan tepat? Apa artinya untuk game yang menjumlahkan 0,1 berkali-kali?</li>
+  </ol></div>
+  <p class="catatan">Tulis jawabanmu di kolom komentar video. Jawaban tidak disediakan di sini.</p>
+</section>
+</main>
+<footer>Muhammad Firdaus Syawaludin Lubis, Ph.D. · Departemen Teknik Elektro FTUI · <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a></footer>
+
+<script>
+// ---------- navigasi ----------
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('aktif',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('aktif',s.id===b.dataset.s));
+});
+const f=Math.fround;
+function fmt(v,dmax=6){if(Math.abs(v)<1e-12)return '0';if(Math.abs(v)<1e-3)return v.toLocaleString('id-ID',{maximumSignificantDigits:3,maximumFractionDigits:20});return v.toLocaleString('id-ID',{maximumFractionDigits:dmax})}
+function eksponen(x){const bits=new DataView(new ArrayBuffer(4));bits.setFloat32(0,x);const u=bits.getUint32(0);return((u>>>23)&255)-127}
+function jarakF32(x){x=f(Math.abs(x));if(x===0)return Math.pow(2,-149);const e=eksponen(x);return Math.pow(2,Math.max(e,-126)-23)}
+
+// ---------- bagian 1 ----------
+const cv=document.getElementById('kanvas'),cx=cv.getContext('2d');
+const SK=62,Y0=330;let X0=0,px=0,last=null,timer=null,n=0;
+const POLA=[{x0:-4,x1:-3,y0:0,y1:1,w:'#8B8B8B',t:'#555',nama:'batu'},
+  {x0:-3,x1:-2,y0:0,y1:0.5,w:'#B0B0B0',t:'#555',nama:'setengah blok'},
+  {x0:2.375,x1:2.625,y0:0,y1:1.5,w:'#A0784A',t:'#5B4126',nama:'tiang pagar'},
+  {x0:4.4375,x1:4.5625,y0:0,y1:0.625,w:'#6B4A2B',t:'#3D2A18',nama:'obor'},
+  {x0:4.4,x1:4.6,y0:0.6,y1:0.8,w:'#FFB300',t:'#E07B00',nama:'api'}];
+function bendaDi(k){ // dunia berulang tiap 12 blok, di sekitar kamera
+  const out=[],c=Math.floor(k-X0);
+  for(let i=c-9;i<=c+9;i++)out.push({x0:i,x1:i+1,y0:-1,y1:0,w:(i%2+2)%2?'#7FB04F':'#8CC05A',t:'#4E7A30',nama:'tanah'});
+  const b0=Math.floor((k-X0)/12)*12;
+  for(const b of [b0-12,b0,b0+12])for(const p of POLA)out.push({...p,x0:p.x0+b,x1:p.x1+b});
+  return out;
+}
+function simpan(d){if(document.getElementById('fo').checked){const a=X0+Math.round(px-X0);return f(d-a)+a}return f(d)}
+function layar(x,k){return cv.width/2+(x-k)*SK}
+let seharusnya=0;
+function gambar(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  const k=Math.max(X0+0.5,seharusnya-2),bay=document.getElementById('bayangan').checked;
+  cx.strokeStyle='rgba(11,60,110,.12)';cx.lineWidth=1;
+  for(let i=Math.floor(k-X0)-9;i<=Math.floor(k-X0)+9;i++){const s=layar(X0+i,k);cx.beginPath();cx.moveTo(s,0);cx.lineTo(s,cv.height);cx.stroke()}
+  for(const b of bendaDi(k)){
+    const sa=layar(simpan(X0+b.x0),k),sb=layar(simpan(X0+b.x1),k),ya=Y0-b.y1*SK,yb=Y0-b.y0*SK;
+    if(sb-sa>0.5){cx.fillStyle=b.w;cx.fillRect(sa,ya,sb-sa,yb-ya);cx.strokeStyle=b.t;cx.lineWidth=2;cx.strokeRect(sa,ya,sb-sa,yb-ya)}
+    if(bay&&b.nama!=='tanah'){const ta=layar(X0+b.x0,k),tb=layar(X0+b.x1,k);cx.setLineDash([5,4]);cx.strokeStyle='rgba(60,60,60,.7)';cx.lineWidth=1.5;cx.strokeRect(ta,ya,tb-ta,yb-ya);cx.setLineDash([])}
+  }
+  const sa=layar(simpan(px-0.3),k),sb=layar(simpan(px+0.3),k);
+  if(sb-sa>0.5){cx.fillStyle='#2E86DE';cx.fillRect(sa,Y0-1.8*SK,sb-sa,1.8*SK);cx.fillStyle='#F2C9A0';cx.fillRect(sa,Y0-1.8*SK,sb-sa,0.5*SK);cx.strokeStyle='#0B3C6E';cx.lineWidth=2;cx.strokeRect(sa,Y0-1.8*SK,sb-sa,1.8*SK)}
+  else{cx.fillStyle='#2E86DE';cx.fillRect(sa-2,Y0-1.8*SK,4,1.8*SK);cx.fillStyle='#C0392B';cx.font='bold 14px Calibri,Arial';cx.fillText('kedua sisi pemain dibulatkan ke angka yang sama',sa+8,Y0-1.8*SK-8)}
+  if(bay){const ta=layar(seharusnya-0.3,k),tb=layar(seharusnya+0.3,k);cx.setLineDash([5,4]);cx.strokeStyle='rgba(60,60,60,.7)';cx.strokeRect(ta,Y0-1.8*SK,tb-ta,1.8*SK);cx.setLineDash([])}
+  cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(10,10,330,62);cx.fillStyle='#fff';cx.font='bold 20px Consolas,monospace';
+  cx.fillText('X: '+fmt(f(px),2),20,36);cx.fillText('titik awal + '+fmt(X0),20,62);
+  const fo=document.getElementById('fo').checked;
+  document.getElementById('iJarak').textContent=fo?fmt(jarakF32(4))+' (angka relatif kecil)':(X0===0?'sangat kecil':fmt(jarakF32(X0)));
+  document.getElementById('iPos').textContent=fmt(px);
+  const L=document.getElementById('iLangkah');
+  if(last===null)L.textContent='0,2 → –';
+  else L.innerHTML='0,2 → '+(last===0?'<span class="merah">0 (diam)</span>':(Math.abs(last-0.2)<1e-6?'<span class="hijau">'+fmt(last)+'</span>':'<span class="merah">'+fmt(last)+'</span>'));
+  document.getElementById('iN').textContent=n;
+  document.getElementById('iMaju').textContent=fmt(n*0.2,4)+' → '+fmt(px-X0,4);
+}
+function langkah(){
+  const fo=document.getElementById('fo').checked;
+  const baru=fo?(X0+f(px-X0+0.2)):f(px+f(0.2));
+  last=baru-px;px=baru;seharusnya=X0+(n+1)*0.2;n++;
+  if(seharusnya-X0>16.1)henti();
+  gambar();
+}
+let timer80=false;
+function henti(){clearInterval(timer);timer=null;timer80=false;document.getElementById('jalan').textContent='▶ Jalan'}
+function ulang(){henti();px=f(X0);seharusnya=X0;last=null;n=0;gambar()}
+document.querySelectorAll('.jarak').forEach(b=>b.onclick=()=>{X0=+b.dataset.x;document.querySelectorAll('.jarak').forEach(x=>x.classList.toggle('aktif',x===b));ulang()});
+document.getElementById('jalan').onclick=()=>{if(timer){henti();return}if(seharusnya-X0>16)ulang();timer=setInterval(langkah,180);document.getElementById('jalan').textContent='⏸ Berhenti'};
+document.getElementById('selangkah').onclick=()=>{henti();langkah()};
+document.getElementById('ulang').onclick=ulang;
+document.getElementById('bayangan').onchange=gambar;
+document.getElementById('fo').onchange=ulang;
+ulang();
+
+// ---------- bagian 2 ----------
+function baca(s){return Number(String(s).replace(/\./g,'').replace(',','.'))}
+function bedah(){
+  const x=baca(document.getElementById('angka').value);
+  if(!isFinite(x)){return}
+  const dv=new DataView(new ArrayBuffer(4));dv.setFloat32(0,x);const u=dv.getUint32(0);
+  const s=(u>>>0).toString(2).padStart(32,'0');
+  let h='';for(let i=0;i<32;i++){h+='<span class="bit '+(i===0?'s':(i<9?'e':'m'))+'">'+s[i]+'</span>'}
+  h+='<div class="catatan">merah: sign (1 digit) · biru: eksponen (8 digit) · hijau: mantissa (23 digit)</div>';
+  document.getElementById('bits').innerHTML=h;
+  const v=f(x),eRaw=(u>>>23)&255,e=eRaw-127;
+  document.getElementById('bTersimpan').textContent=fmt(v,12);
+  if(eRaw===0){document.getElementById('bIlmiah').textContent='angka sangat kecil (subnormal)';}
+  else{const man=Math.abs(v)/Math.pow(2,e);document.getElementById('bIlmiah').textContent=(v<0?'−':'')+fmt(man,10)+' × 2^'+e}
+  document.getElementById('bEks').textContent=e+'  (disimpan '+eRaw+')';
+  const j=jarakF32(v);
+  document.getElementById('bJarak').textContent=fmt(j,12);
+  document.getElementById('bNext').textContent=fmt(v+j,12);
+  document.getElementById('bEps').textContent=fmt(Math.abs(v)/8388608,8);
+}
+document.getElementById('angka').oninput=bedah;
+document.querySelectorAll('#s2 .tombol[data-v]').forEach(b=>b.onclick=()=>{document.getElementById('angka').value=b.dataset.v;bedah()});
+bedah();
+
+// ---------- bagian 3 ----------
+const g3=document.getElementById('garis3'),c3=g3.getContext('2d');
+function tambah(d){
+  const a=f(baca(document.getElementById('awal3').value)),hasil=f(a+f(d)),mat=a+d,j=jarakF32(a);
+  document.getElementById('h3a').textContent=fmt(a,6)+' + '+fmt(d)+' = '+fmt(mat,6);
+  document.getElementById('h3b').innerHTML=(hasil===mat?'<span class="hijau">':'<span class="merah">')+fmt(hasil,6)+'</span>';
+  c3.clearRect(0,0,g3.width,g3.height);
+  const lo=a-j,hi=a+4*j,X=v=>60+(v-lo)/(hi-lo)*880,y=80;
+  c3.strokeStyle='#1F2937';c3.lineWidth=2;c3.beginPath();c3.moveTo(40,y);c3.lineTo(960,y);c3.stroke();
+  c3.font='14px Calibri,Arial';c3.textAlign='center';
+  for(let v=lo;v<=hi+1e-9;v+=j){c3.fillStyle='#1F2937';c3.beginPath();c3.arc(X(v),y,6,0,7);c3.fill();c3.fillText(fmt(v,4),X(v),y+30)}
+  c3.fillStyle='#E07B00';c3.beginPath();c3.arc(X(mat),y,8,0,7);c3.fill();c3.fillText('hasil matematika',X(mat),y-22);
+  if(hasil!==mat){c3.strokeStyle='#C0392B';c3.lineWidth=3;c3.beginPath();c3.moveTo(X(mat),y+50);c3.lineTo(X(hasil),y+50);c3.stroke();
+    c3.fillStyle='#C0392B';c3.beginPath();const dir=Math.sign(X(hasil)-X(mat))||1;c3.moveTo(X(hasil),y+50);c3.lineTo(X(hasil)-10*dir,y+44);c3.lineTo(X(hasil)-10*dir,y+56);c3.fill();
+    c3.fillText('dibulatkan',(X(mat)+X(hasil))/2,y+72)}
+}
+document.querySelectorAll('.tambah').forEach(b=>b.onclick=()=>tambah(+b.dataset.d));
+tambah(1);
+</script>
+</body>
+</html>
