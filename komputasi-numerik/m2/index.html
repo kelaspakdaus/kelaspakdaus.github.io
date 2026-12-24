@@ -50,19 +50,24 @@ table.t th{background:#EEF4FA;color:var(--navy)}
 input[type=range]{width:100%}
 .lebar{width:200px}
 .digit{font-family:Consolas,monospace;font-size:19px;white-space:pre;overflow-x:auto}
+.g{color:#C0392B;font-weight:bold}
+.ok{color:#1E7F6E}
+.pilih button.aktif{background:#0B3C6E;color:#fff}
+pre.kode{background:#161B22;color:#E6EDF3;padding:14px 16px;border-radius:10px;font-size:15px;overflow-x:auto}
 </style>
 </head>
 <body>
 <header>
   <h1>Simulasi: Rumus ABC yang Meleset</h1>
   <p>Lab pendamping video "Rumus ABC Benar, Kok Jawabannya Meleset 25%?" · <a href="../">← Komputasi Numerik</a></p>
-  <p>Semua hitungan di lab ini memakai angka float64 di browser, sama seperti float di Python.</p>
+  <p>Bagian 1 sampai 3 memakai angka float64 di browser, sama seperti float di Python. Bagian 4 bisa memilih float32 atau float64.</p>
 </header>
 <nav>
   <button data-s="s1" class="aktif">1 · Program Dinda</button>
   <button data-s="s2">2 · Makin besar b, makin kacau</button>
   <button data-s="s3">3 · Bedah pengurangan</button>
-  <button data-s="s4">4 · Coba tanya</button>
+  <button data-s="sg">4 · Garbage digit</button>
+  <button data-s="s4">5 · Coba tanya</button>
 </nav>
 <main>
 
@@ -126,6 +131,41 @@ input[type=range]{width:100%}
   <p class="catatan">Angka dengan banyak digit di atas adalah nilai yang benar-benar tersimpan di float64, ditulis dalam desimal.</p>
 </section>
 
+<section id="sg">
+  <h2>Garbage digit dengan angka float yang asli</h2>
+  <p class="hook">Apa yang terjadi kalau dua angka yang hampir sama dikurangkan di float32 atau float64?</p>
+  <div class="kontrol pilih">
+    <span class="label">tipe angka:</span>
+    <button class="tombol tipe aktif" data-t="32">float32 (sekitar 7 angka penting)</button>
+    <button class="tombol tipe" data-t="64">float64 (sekitar 16 angka penting)</button>
+  </div>
+  <div class="kontrol">
+    <span class="label">angka yang dimaksud, a</span><input type="text" id="ga" value="1,2345678" class="lebar">
+    <span class="label">b</span><input type="text" id="gb" value="1,2345677" class="lebar">
+    <button class="tombol utama" id="gHitung">Hitung a − b</button>
+  </div>
+  <div class="kontrol">
+    <span class="label">contoh:</span>
+    <button class="tombol gc" data-a="1,2345678" data-b="1,2345677">beda di digit ke-8</button>
+    <button class="tombol gc" data-a="1,234567890123456" data-b="1,234567890123455">beda di digit ke-16</button>
+    <button class="tombol gc" data-a="1,5" data-b="1,25">tersimpan tepat</button>
+  </div>
+  <div class="kotak digit" id="gTabel">–</div>
+  <div class="info">
+    <div><div class="judul">hasil yang benar, a − b</div><div class="nilai" id="gBenar">–</div></div>
+    <div><div class="judul">hasil komputer</div><div class="nilai" id="gKomp">–</div></div>
+    <div><div class="judul">galat relatif hasil</div><div class="nilai" id="gRel">–</div></div>
+  </div>
+  <div class="info">
+    <div><div class="judul">galat relatif a dan b saat disimpan</div><div class="nilai" id="gIn">–</div></div>
+    <div><div class="judul">jarak antarangka di sekitar a</div><div class="nilai" id="gUlp">–</div></div>
+    <div><div class="judul">hasil komputer dibanding jarak antarangka</div><div class="nilai" id="gKali">–</div></div>
+  </div>
+  <p class="catatan">Digit merah adalah garbage digit: digit yang tersimpan tetapi bukan bagian dari angka yang dimaksud. Angka tersimpan ditulis lengkap dalam desimal, persis seperti nilai float-nya. Di video dipakai angka ilustrasi yang lebih sederhana; di sini angkanya adalah nilai float32 dan float64 yang sebenarnya, sama seperti numpy.float32 dan float di Python.</p>
+  <pre class="kode" id="gKode"></pre>
+  <div class="pegangan">Sebelum dikurangkan, garbage digit hanya mengisi digit paling belakang, sehingga galat relatifnya kecil. Setelah digit depan saling menghapus, garbage digit naik ke depan dan galat relatif hasilnya melonjak.</div>
+</section>
+
 <section id="s4">
   <h2>Coba tanya</h2>
   <div class="coba"><ol>
@@ -133,6 +173,7 @@ input[type=range]{width:100%}
     <li>Ubah c menjadi −1 di Bagian 1. Apakah program Dinda masih bermasalah? Kenapa?</li>
     <li>Kalau b negatif, misalnya −100.000.000, akar mana yang dihitung dengan pengurangan dua angka yang hampir sama? Bagaimana cara aman harus diubah?</li>
     <li>Di Bagian 3, coba b = 1.000.000.000. Kenapa selisih yang dihitung komputer menjadi 0?</li>
+    <li>Di Bagian 4, kenapa galat relatif hasil float32 untuk 1,2345678 − 1,2345677 sekitar 19%, sedangkan float64 untuk angka yang sama jauh lebih kecil? Lalu coba contoh "beda di digit ke-16" di float64.</li>
     <li>Faktor pembesar soalnya sendiri hanya sekitar 1. Jelaskan dengan kata-katamu sendiri kenapa jawabannya tetap bisa meleset jauh.</li>
   </ol></div>
   <p class="catatan">Tulis jawabanmu di kolom komentar video. Jawaban tidak disediakan di sini.</p>
@@ -229,6 +270,88 @@ function bedah(){
 document.getElementById('bedah').onclick=bedah;
 document.getElementById('bb').addEventListener('keydown',e=>{if(e.key==='Enter')bedah()});
 bedah();
+
+// ---------- bagian 4: garbage digit ----------
+let gT=32;
+const SKALA=120n, TEN=10n**SKALA;
+function keBig(str){ // string desimal (titik) -> BigInt berskala 10^120
+  let neg=str.startsWith('-'); if(neg)str=str.slice(1);
+  let [i,f='']=str.split('.'); f=(f+'0'.repeat(120)).slice(0,120);
+  let v=BigInt(i||'0')*TEN+BigInt(f||'0'); return neg?-v:v;
+}
+function dariBig(v,dig){ // BigInt berskala -> string desimal Indonesia
+  let neg=v<0n; if(neg)v=-v;
+  let i=v/TEN, f=(v%TEN).toString().padStart(120,'0').slice(0,dig);
+  let si=i.toString().replace(/\B(?=(\d{3})+$)/g,'.');
+  return (neg?'−':'')+si+(dig>0?','+f:'');
+}
+function persis(x){ // nilai double persis sebagai string desimal (titik)
+  let s=Math.abs(x).toFixed(100).replace(/0+$/,'').replace(/\.$/,'');
+  return (x<0?'-':'')+s;
+}
+function bacaDes(id){return document.getElementById(id).value.trim().replace(/\./g,'').replace(',','.')}
+function simpan(x){return gT===32?Math.fround(x):x}
+function jarakT(x){
+  if(gT===64)return jarak(x);
+  x=Math.abs(Math.fround(x)); const dv=new DataView(new ArrayBuffer(4)); dv.setFloat32(0,x); dv.setUint32(0,dv.getUint32(0)+1); return dv.getFloat32(0)-x;
+}
+function warnai(simpanStr,maksudStr){ // tandai digit yang berbeda dari angka yang dimaksud
+  let out='',beda=false;
+  for(let k=0;k<simpanStr.length;k++){
+    const c=simpanStr[k], m=maksudStr[k];
+    if(!beda && c!==m && /\d/.test(c)) beda=true;
+    out+= beda&&/\d/.test(c) ? '<span class="g">'+c+'</span>' : c;
+  }
+  return out;
+}
+function pyfmt(x){ // tampilan print() Python / numpy
+  let t;
+  if(gT===32){for(let p=1;p<=9;p++){t=x.toPrecision(p); if(Math.fround(parseFloat(t))===x)break}}
+  else t=String(x);
+  let v=parseFloat(t), e=v===0?0:Math.floor(Math.log10(Math.abs(v)));
+  if(v!==0&&(e<-4||e>=16)){let m=(v/Math.pow(10,e)); let ms=parseFloat(m.toPrecision(gT===32?9:17)).toString(); if(gT===32){for(let p=1;p<=9;p++){ms=m.toPrecision(p); if(Math.fround(parseFloat(ms+'e'+e))===x)break} ms=parseFloat(ms).toString()} return ms+'e'+(e<0?'-':'+')+String(Math.abs(e)).padStart(2,'0')}
+  t=parseFloat(t).toString(); return t.includes('.')||t.includes('e')?t:t+'.0';
+}
+function gHitung(){
+  const as=bacaDes('ga'), bs=bacaDes('gb');
+  if(isNaN(parseFloat(as))||isNaN(parseFloat(bs))){document.getElementById('gTabel').textContent='angka tidak terbaca';return}
+  const A=simpan(parseFloat(as)), B=simpan(parseFloat(bs)), D=simpan(A-B);
+  const Ab=keBig(persis(A)), Bb=keBig(persis(B)), Db=keBig(persis(D));
+  const aM=keBig(as), bM=keBig(bs), dM=aM-bM;
+  const nd=gT===32?26:56;
+  const trim=t=>t.includes(',')?t.replace(/0+$/,'').replace(/,$/,',0'):t;
+  const la=trim(dariBig(Ab,nd)), lb=trim(dariBig(Bb,nd)), ld=trim(dariBig(Db,nd));
+  const ma=trim(dariBig(aM,nd)), mb=trim(dariBig(bM,nd));
+  const L=t=>(t+' '.repeat(18)).slice(0,18)+'= ';
+  const ia=s=>s.indexOf(','), col=Math.max(ia(la),ia(lb),ia(ld),ia(ma),ia(mb));
+  const al=t=>' '.repeat(col-ia(t))+t;
+  const wmax=Math.max(...[la,lb,ld,ma,mb].map(t=>al(t).length));
+  document.getElementById('gTabel').innerHTML=
+    L('a dimaksud')+al(ma)+'\n'+
+    L('a tersimpan')+' '.repeat(col-ia(la))+warnai(la,ma)+'\n'+
+    L('b dimaksud')+al(mb)+'\n'+
+    L('b tersimpan')+' '.repeat(col-ia(lb))+warnai(lb,mb)+'\n'+
+    ' '.repeat(20)+'-'.repeat(wmax)+'\n'+
+    L('a − b komputer')+al(ld);
+  const relIn=Math.max(Math.abs(Number(Ab-aM))/Math.abs(Number(aM)), Math.abs(Number(Bb-bM))/Math.abs(Number(bM)));
+  document.getElementById('gBenar').textContent=dM===0n?'0':trim(dariBig(dM,nd));
+  document.getElementById('gKomp').textContent=ilmiah(D,gT===32?9:17);
+  const el=document.getElementById('gRel');
+  if(dM===0n){el.textContent=D===0?'0%':'tak terdefinisi (hasil benar 0)';el.className='nilai'}
+  else{const r=Math.abs(Number(Db-dM))/Math.abs(Number(dM)); el.textContent=r===0?'0% (tepat)':persen(r); el.className='nilai '+(r>1e-3?'merah':'hijau')}
+  document.getElementById('gIn').textContent=relIn===0?'0 (tersimpan tepat)':ilmiah(relIn*100,2)+'%';
+  const u=jarakT(A); document.getElementById('gUlp').textContent=ilmiah(u,4);
+  document.getElementById('gKali').textContent=D===0?'0':(Math.abs(D)/u).toLocaleString('id-ID',{maximumFractionDigits:3})+' kali';
+  const p=as, q=bs;
+  document.getElementById('gKode').textContent= gT===32
+   ? `import numpy as np\na = np.float32(${p}); b = np.float32(${q})\nprint(f"{a:.25f}")   # a yang tersimpan\nprint(f"{b:.25f}")   # b yang tersimpan\nprint(a - b)          # ${pyfmt(D)}`
+   : `from decimal import Decimal\na = ${p}; b = ${q}\nprint(Decimal(a))      # a yang tersimpan\nprint(Decimal(b))      # b yang tersimpan\nprint(a - b)           # ${pyfmt(D)}`;
+}
+document.querySelectorAll('.tipe').forEach(t=>t.onclick=()=>{gT=+t.dataset.t;document.querySelectorAll('.tipe').forEach(x=>x.classList.toggle('aktif',x===t));gHitung()});
+document.querySelectorAll('.gc').forEach(t=>t.onclick=()=>{document.getElementById('ga').value=t.dataset.a;document.getElementById('gb').value=t.dataset.b;gHitung()});
+document.getElementById('gHitung').onclick=gHitung;
+['ga','gb'].forEach(i=>document.getElementById(i).addEventListener('keydown',e=>{if(e.key==='Enter')gHitung()}));
+gHitung();
 </script>
 </body>
 </html>
