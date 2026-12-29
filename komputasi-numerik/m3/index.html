@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulasi: Sama-Sama Meleset 1% · Kelas Pak Daus</title>
+<meta name="description" content="Lab interaktif: kenapa tinggi yang meleset 1% membuat IMT meleset sekitar 2%, sedangkan berat hanya 1%. Hitung faktor pembesar (condition number) dan tentukan angka mana yang sebaiknya diukur ulang.">
+<style>
+:root{--biru:#1E7F6E;--navy:#14564A;--oren:#E07B00;--hijau:#1E7F6E;--merah:#C0392B;--teks:#1F2937;--abu:#5B6570;--garis:#D0D7DE;--latar:#F7F9FB;--kartu:#FFFFFF}
+*{box-sizing:border-box}
+body{margin:0;font-family:Calibri,"Segoe UI",Arial,sans-serif;color:var(--teks);background:var(--latar)}
+header{background:var(--biru);color:#fff;padding:12px 18px}
+header h1{margin:0;font-size:21px}
+header p{margin:3px 0 0;font-size:14px;opacity:.92}
+header a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:#fff;border-bottom:1px solid var(--garis)}
+nav button{border:1px solid var(--garis);background:#fff;border-radius:18px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+nav button.aktif{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1060px;margin:0 auto;padding:16px}
+section{display:none;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:18px;margin-bottom:14px}
+section.aktif{display:block}
+h2{margin:0 0 4px;color:var(--navy);font-size:22px}
+.hook{color:var(--oren);font-weight:bold;font-size:17px;margin:0 0 12px}
+.kontrol{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.label{font-size:14px;color:var(--abu)}
+.tombol{background:#fff;color:var(--biru);border:1px solid var(--biru);border-radius:6px;padding:7px 12px;font-size:15px;cursor:pointer}
+.tombol.aktif{background:var(--biru);color:#fff}
+.tombol.utama{background:var(--oren);border-color:var(--oren);color:#fff}
+canvas{width:100%;background:#fff;border:1px solid var(--garis);border-radius:8px;display:block}
+.info{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.info>div,.kotak{background:#EEF4FA;border-radius:8px;padding:8px 10px}
+.judul{font-size:13px;color:var(--abu)}
+.nilai{font-family:Consolas,monospace;font-size:20px;word-break:break-all}
+.mono{font-family:Consolas,monospace}
+.merah{color:var(--merah);font-weight:bold}.hijau{color:var(--hijau);font-weight:bold}
+.catatan{font-size:13px;color:var(--abu);margin-top:8px}
+label.cek{font-size:15px;display:flex;align-items:center;gap:6px;cursor:pointer}
+input[type=text]{font-size:18px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:260px;font-family:Consolas,monospace}
+.bit{display:inline-block;width:22px;text-align:center;font-family:Consolas,monospace;font-size:17px;padding:4px 0;border:1px solid #b9c3cc;margin-right:1px;border-radius:3px}
+.s{background:#F6D5D5}.e{background:#D3E2F6}.m{background:#D5EED5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pegangan{background:#E3F3EF;border-radius:8px;padding:10px 12px;margin-top:12px;color:var(--hijau);font-weight:bold}
+.coba{background:#FDF1E2;border-left:5px solid var(--oren);padding:10px 12px;border-radius:6px;margin-top:12px}
+.coba li{margin:6px 0}
+footer{max-width:1060px;margin:0 auto;padding:6px 16px 24px;font-size:13px;color:var(--abu)}
+@media (max-width:760px){.info,.grid2{grid-template-columns:1fr}}
+table.t{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+table.t td,table.t th{border:1px solid var(--garis);padding:6px 8px;text-align:left}
+table.t th{background:#EEF4FA;color:var(--navy)}
+input[type=range]{width:100%}
+.lebar{width:200px}
+.digit{font-family:Consolas,monospace;font-size:19px;white-space:pre;overflow-x:auto}
+.g{color:#C0392B;font-weight:bold}
+.ok{color:#1E7F6E}
+.pilih button.aktif{background:#0B3C6E;color:#fff}
+pre.kode{background:#161B22;color:#E6EDF3;padding:14px 16px;border-radius:10px;font-size:15px;overflow-x:auto}
+
+input[type=number]{font-size:17px;padding:6px 8px;border:1px solid var(--garis);border-radius:6px;width:110px;font-family:Consolas,monospace}
+.geser{display:grid;grid-template-columns:210px 1fr 90px;gap:10px;align-items:center;margin:6px 0}
+@media (max-width:760px){.geser{grid-template-columns:1fr}}
+.gulir{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1>Simulasi: Sama-Sama Meleset 1%</h1>
+  <p>Lab pendamping video "Sama-Sama Meleset 1%, Kenapa Pengaruhnya Beda?" · <a href="../">← Komputasi Numerik</a></p>
+  <p>Lab ini untuk belajar ketidakpastian pengukuran, bukan untuk memeriksa kesehatan. Tokoh dan angka contohnya rekaan.</p>
+</header>
+<nav>
+  <button data-s="s1" class="aktif">1 · Ubah satu angka</button>
+  <button data-s="s2">2 · Ubin persegi</button>
+  <button data-s="s3">3 · Ukur ulang yang mana?</button>
+  <button data-s="s4">4 · Rumus lain</button>
+  <button data-s="s5">5 · Coba tanya</button>
+</nav>
+<main>
+<section id="s1" class="aktif">
+  <h2>Ubah satu angka, lihat IMT-nya</h2>
+  <p class="hook">Kalau tinggi atau berat meleset 1%, apakah IMT juga meleset 1%?</p>
+  <div class="kontrol"><span class="label">tinggi (cm)</span><input type="number" id="t0" value="160" min="100" max="220" step="0.1">
+  <span class="label">berat (kg)</span><input type="number" id="b0" value="70" min="20" max="200" step="0.1"></div>
+  <div class="geser"><span class="label">tinggi meleset</span><input type="range" id="gt" min="-5" max="5" step="0.1" value="1" aria-label="tinggi meleset dalam persen"><span class="mono" id="gtv"></span></div>
+  <div class="geser"><span class="label">berat meleset</span><input type="range" id="gb" min="-5" max="5" step="0.1" value="0" aria-label="berat meleset dalam persen"><span class="mono" id="gbv"></span></div>
+  <div class="kontrol"><button class="tombol pr" data-t="1" data-b="0">hanya tinggi +1%</button><button class="tombol pr" data-t="0" data-b="1">hanya berat +1%</button><button class="tombol pr" data-t="-1" data-b="1">dua-duanya, searah mendorong IMT naik</button></div>
+  <div class="info">
+    <div><div class="judul">IMT awal</div><div class="nilai" id="i0"></div></div>
+    <div><div class="judul">IMT setelah meleset</div><div class="nilai" id="i1"></div></div>
+    <div><div class="judul">IMT berubah</div><div class="nilai" id="i2"></div></div>
+  </div>
+  <div class="kotak mono" id="i3" style="margin-top:10px"></div>
+  <p class="catatan">IMT = berat (kg) / (tinggi (m) × tinggi (m)).</p>
+</section>
+
+<section id="s2">
+  <h2>Kenapa tinggi berpengaruh dua kali lipat?</h2>
+  <p class="hook">Tinggi × tinggi mirip luas ubin persegi. Apa yang terjadi pada luasnya kalau sisinya dipanjangkan sedikit?</p>
+  <div class="geser"><span class="label">sisi dipanjangkan</span><input type="range" id="gs" min="0" max="30" step="0.5" value="10" aria-label="sisi dipanjangkan dalam persen"><span class="mono" id="gsv"></span></div>
+  <canvas id="ubin" width="1000" height="440"></canvas>
+  <table class="t">
+    <tr><th>bagian</th><th>tambahan luas</th></tr>
+    <tr><td>dua pita</td><td class="mono" id="u1"></td></tr>
+    <tr><td>kotak pojok</td><td class="mono" id="u2"></td></tr>
+    <tr><td>total luas naik</td><td class="mono" id="u3"></td></tr>
+    <tr><td>IMT berubah (karena luas ini ada di bawah garis pecahan)</td><td class="mono" id="u4"></td></tr>
+  </table>
+  <div class="pegangan">Untuk perubahan kecil, kotak pojok hampir tidak terasa, jadi luasnya naik sekitar dua kali perubahan sisi.</div>
+</section>
+
+<section id="s3">
+  <h2>Ukur ulang yang mana?</h2>
+  <p class="hook">Hanya satu angka yang boleh diukur ulang. Bandingkan rentang IMT yang tersisa.</p>
+  <div class="grid2">
+    <div class="kotak"><b>Tinggi</b><div class="kontrol" style="margin-top:6px"><span class="label">terbaca (cm)</span><input type="number" id="T" value="160" step="0.1"></div>
+    <div class="kontrol"><span class="label">sebenarnya bisa lebih rendah sampai (cm)</span><input type="number" id="TL" value="1.6" step="0.1" min="0"></div>
+    <div class="kontrol"><span class="label">sebenarnya bisa lebih tinggi sampai (cm)</span><input type="number" id="TH" value="1.6" step="0.1" min="0"></div></div>
+    <div class="kotak"><b>Berat</b><div class="kontrol" style="margin-top:6px"><span class="label">terbaca (kg)</span><input type="number" id="B" value="70" step="0.1"></div>
+    <div class="kontrol"><span class="label">sebenarnya bisa lebih ringan sampai (kg)</span><input type="number" id="BL" value="0.7" step="0.1" min="0"></div>
+    <div class="kontrol"><span class="label">sebenarnya bisa lebih berat sampai (kg)</span><input type="number" id="BH" value="0.7" step="0.1" min="0"></div></div>
+  </div>
+  <div class="kontrol" style="margin-top:10px"><span class="label">batas:</span><input type="number" id="BT" value="27" step="0.1">
+  <button class="tombol ps" data-v="160,1.6,1.6,70,0.7,0.7">angka aman 1%</button><button class="tombol ps" data-v="160,0.5,0.5,70,0.7,0.7">setelah catatan Bu Wulan</button></div>
+  <canvas id="rentang" width="1000" height="330"></canvas>
+  <div class="gulir"><table class="t" id="tr"></table></div>
+  <p class="catatan">Angka yang diukur ulang dianggap tidak meleset lagi, dan hasil ukur ulangnya dianggap sama dengan sebelumnya. Rentang dihitung dari keadaan paling buruk: berat paling kecil dengan tinggi paling besar, dan sebaliknya.</p>
+</section>
+
+<section id="s4">
+  <h2>Faktor pembesar untuk rumus lain</h2>
+  <p class="hook">Kalau masukan meleset 1%, berapa persen hasilnya meleset?</p>
+  <div class="geser"><span class="label">masukan meleset</span><input type="range" id="gk" min="0.1" max="10" step="0.1" value="1" aria-label="masukan meleset dalam persen"><span class="mono" id="gkv"></span></div>
+  <div class="gulir"><table class="t" id="tk"></table></div>
+  <p class="catatan">κ (condition number) = besar persen perubahan hasil dibagi persen perubahan masukan, untuk perubahan yang kecil. Untuk rumus perkalian dan pangkat, κ sama dengan besar pangkatnya. Kalau masukannya meleset jauh, perkiraan κ × meleset mulai kurang pas.</p>
+</section>
+
+<section id="s5">
+  <h2>Coba tanya</h2>
+  <div class="coba"><ol>
+    <li>Di Bagian 1, buat tinggi dan berat sama-sama meleset +1%. Kenapa IMT-nya tidak meleset 3%?</li>
+    <li>Di Bagian 2, pada perubahan sisi berapa persen kotak pojok mulai tidak bisa diabaikan?</li>
+    <li>Di Bagian 3, mulai dari "angka aman 1%", kecilkan ketidakpastian tinggi sedikit demi sedikit. Kapan pilihan dengan rentang paling sempit berganti?</li>
+    <li>Apakah rentang yang paling sempit selalu yang paling cepat memberi kepastian di atas atau di bawah batas? Coba buat melesetnya tinggi hanya ke satu arah.</li>
+    <li>Di Bagian 4, rumus mana yang paling butuh masukan teliti? Kenapa?</li>
+  </ol></div>
+  <p class="catatan">Tulis jawabanmu di kolom komentar video. Jawaban tidak disediakan di sini.</p>
+</section>
+</main>
+<footer>Muhammad Firdaus Syawaludin Lubis, Ph.D. · Departemen Teknik Elektro FTUI · <a href="https://www.youtube.com/@KelasPakDaus">Kelas Pak Daus</a></footer>
+<script>
+const $=i=>document.getElementById(i), n=(x,d=2)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−');
+const sg=(x,d=1)=>{const r=+x.toFixed(d);return (r>0?'+':'')+n(r===0?0:r,d)+'%'};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('aktif',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('aktif',s.id===b.dataset.s));
+});
+const imt=(b,t)=>b/((t/100)*(t/100));
+// 1
+function satu(){
+  const t=+$('t0').value,b=+$('b0').value,dt=+$('gt').value,db=+$('gb').value;
+  $('gtv').textContent=sg(dt);$('gbv').textContent=sg(db);
+  if(!(t>0&&b>0)){$('i0').textContent=$('i1').textContent=$('i2').textContent='–';$('i3').textContent='tinggi dan berat harus lebih dari 0';return}
+  const t1=t*(1+dt/100),b1=b*(1+db/100),a=imt(b,t),c=imt(b1,t1),p=(c/a-1)*100;
+  $('i0').textContent=n(a);$('i1').textContent=n(c);$('i2').textContent=sg(p,2);$('i2').className='nilai '+(Math.abs(p)>1.5?'merah':'hijau');
+  $('i3').textContent=n(b1,2)+' / ('+n(t1/100,4)+' × '+n(t1/100,4)+') = '+n(c,2)+'     perkiraan cepat: '+sg(db)+' − 2 × ('+sg(dt)+') = '+sg(db-2*dt);
+}
+['t0','b0','gt','gb'].forEach(i=>$(i).oninput=satu);
+document.querySelectorAll('.pr').forEach(x=>x.onclick=()=>{$('gt').value=x.dataset.t;$('gb').value=x.dataset.b;satu()});satu();
+// 2
+function ubin(){
+  const s=+$('gs').value/100,g=$('ubin').getContext('2d'),S=290,x=90,y=50,d=S*s;
+  g.clearRect(0,0,1000,440);
+  g.fillStyle='#CFE7E1';g.fillRect(x,y,S,S);g.fillStyle='#F0A49B';g.fillRect(x+S,y,d,S);g.fillRect(x,y+S,S,d);
+  g.fillStyle='#6B4A46';g.fillRect(x+S,y+S,d,d);g.strokeStyle='#1F2937';g.lineWidth=2;g.strokeRect(x,y,S+d,S+d);
+  g.fillStyle='#1F2937';g.font='bold 20px Calibri,Arial';g.textAlign='center';g.fillText('1 × 1',x+S/2,y+S/2+6);g.fillText('sisi: 1 → '+n(1+s,3),x+S/2,y-16);
+  g.textAlign='left';g.font='21px Calibri,Arial';
+  [['#F0A49B','dua pita: '+n(s,3)+' + '+n(s,3)+' = '+n(2*s,3)],['#6B4A46','kotak pojok: '+n(s,3)+' × '+n(s,3)+' = '+n(s*s,6)]].forEach((v,i)=>{g.fillStyle=v[0];g.fillRect(540,120+60*i,26,26);g.fillStyle='#1F2937';g.fillText(v[1],580,141+60*i)});
+  g.font='bold 23px Calibri,Arial';g.fillText('luas baru: '+n((1+s)*(1+s),6),540,275);
+  $('gsv').textContent=sg(s*100);$('u1').textContent=sg(200*s,2);$('u2').textContent=sg(100*s*s,4);$('u3').textContent=sg(((1+s)**2-1)*100,3);$('u4').textContent=sg((1/(1+s)**2-1)*100,3);
+}
+$('gs').oninput=ubin;ubin();
+// 3
+function rentang(){
+  const v={};['T','TL','TH','B','BL','BH','BT'].forEach(i=>v[i]=+$(i).value);
+  const c=$('rentang'),g=c.getContext('2d');g.clearRect(0,0,1000,330);
+  if(!(v.B-v.BL>0&&v.T-v.TL>0)||[v.TL,v.TH,v.BL,v.BH].some(x=>!(x>=0))){$('tr').innerHTML='<tr><td>Angka belum masuk akal: ketidakpastian tidak boleh negatif atau melebihi angka yang terbaca.</td></tr>';return}
+  const R=[['sekarang','#8A939C',imt(v.B-v.BL,v.T+v.TH),imt(v.B+v.BH,v.T-v.TL)],
+           ['kalau tinggi diukur ulang','#C77700',imt(v.B-v.BL,v.T),imt(v.B+v.BH,v.T)],
+           ['kalau berat diukur ulang','#1E7F6E',imt(v.B,v.T+v.TH),imt(v.B,v.T-v.TL)]];
+  let lo=Math.min(v.BT,...R.map(r=>r[2])),hi=Math.max(v.BT,...R.map(r=>r[3]));const p=(hi-lo||1)*0.12;lo-=p;hi+=p;
+  const X=u=>330+(u-lo)/(hi-lo)*620;
+  g.font='18px Calibri,Arial';
+  R.forEach((r,i)=>{const y=60+85*i;g.strokeStyle='#B9C3CC';g.lineWidth=2;g.beginPath();g.moveTo(330,y);g.lineTo(950,y);g.stroke();
+    g.globalAlpha=.6;g.fillStyle=r[1];g.fillRect(X(r[2]),y-14,Math.max(3,X(r[3])-X(r[2])),28);g.globalAlpha=1;
+    g.fillStyle='#1F2937';g.textAlign='left';g.fillText(r[0],20,y+6);g.textAlign='center';g.fillText(n(r[2])+' sampai '+n(r[3]),(X(r[2])+X(r[3]))/2,y+36)});
+  g.strokeStyle='#C0392B';g.lineWidth=3;g.setLineDash([7,5]);g.beginPath();g.moveTo(X(v.BT),25);g.lineTo(X(v.BT),290);g.stroke();g.setLineDash([]);g.fillStyle='#C0392B';g.fillText('batas '+n(v.BT,1),X(v.BT),315);
+  const st=r=>r[2]>v.BT?'<span class="hijau">seluruhnya di atas batas</span>':r[3]<=v.BT?'<span class="hijau">seluruhnya tidak di atas batas</span>':'<span class="merah">menutupi batas</span>';
+  $('tr').innerHTML='<tr><th>pilihan</th><th>IMT terkecil</th><th>IMT terbesar</th><th>lebar rentang</th><th>terhadap batas</th></tr>'+R.map(r=>'<tr><td>'+r[0]+'</td><td class="mono">'+n(r[2])+'</td><td class="mono">'+n(r[3])+'</td><td class="mono">'+n(r[3]-r[2])+'</td><td>'+st(r)+'</td></tr>').join('');
+}
+['T','TL','TH','B','BL','BH','BT'].forEach(i=>$(i).oninput=rentang);
+document.querySelectorAll('.ps').forEach(x=>x.onclick=()=>{const a=x.dataset.v.split(',');['T','TL','TH','B','BL','BH'].forEach((i,k)=>$(i).value=a[k]);rentang()});rentang();
+// 4
+const F=[['IMT, terhadap berat','berat / tinggi²',1],['IMT, terhadap tinggi','berat / tinggi²',-2],['Kecepatan, terhadap waktu','jarak / waktu',-1],['Luas lingkaran, terhadap jari-jari','π × r²',2],['Volume bola, terhadap jari-jari','4/3 × π × r³',3],['Sisi ubin, terhadap luas','√luas',0.5]];
+function lain(){const d=+$('gk').value;$('gkv').textContent=sg(d);
+  $('tk').innerHTML='<tr><th>hasil</th><th>rumus</th><th>κ</th><th>perkiraan: κ × meleset</th><th>hasil berubah sebenarnya</th></tr>'+F.map(f=>'<tr><td>'+f[0]+'</td><td>'+f[1]+'</td><td class="mono">'+n(Math.abs(f[2]),f[2]%1?1:0)+'</td><td class="mono">'+n(Math.abs(f[2])*d,2)+'%</td><td class="mono">'+sg((Math.pow(1+d/100,f[2])-1)*100,2)+'</td></tr>').join('')}
+$('gk').oninput=lain;lain();
+</script>
+</body>
+</html>
